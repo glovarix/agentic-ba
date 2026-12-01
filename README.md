@@ -244,7 +244,7 @@ Pressure-test a Change Request in any state — still being discussed, fully dra
 
 ### `/visualize-change [CR name, path, or "this"]` — Interactive CR prototype
 
-Turns a Change Request into a single, self-contained, clickable HTML prototype that demonstrates its functionality, features, and logic — not a visual design deliverable.
+Turns a Change Request into a single, self-contained, clickable HTML prototype that shows the change working inside the real application — a usable slice of the product a stakeholder can click through as if it had shipped.
 
 ```bash
 /visualize-change 2026-07-22-duplicate-staff-leave-validation-CR
@@ -254,8 +254,10 @@ Turns a Change Request into a single, self-contained, clickable HTML prototype t
 **What it does:**
 
 - Only ever prototypes a real CR — saved, or actively being drafted in the current session. It is not a general "mock me up an idea" tool.
-- Reads the CR (and every sub-CR, for a group folder) plus the real screens, terminology, and data shapes it touches in `coderepo/`, so the prototype is a faithful extension of the existing product — never a blue-sky mockup.
-- Demonstrates every In Scope checklist item and every Acceptance Criterion as a triggerable interactive state, with new-in-this-CR states visually distinguished from the existing baseline.
+- Reads the CR (and every sub-CR, for a group folder), any source material you have supplied (specifications, spreadsheets, notes in the CR folder or `BA-backlog/`), and the real screens, terminology, and data shapes it touches in `coderepo/`. Contradictions between the CR and the source material are reported before anything is built.
+- Shows only the application: the real app shell, navigation, and visual design, with every tab, button, drawer, and field mirroring the real implementation. No CR text, numbers, open questions, "new" tags, or control panels appear on screen.
+- Every In Scope item and Acceptance Criterion is reachable through normal use of the app — different sample records for different cases, the app's own user menu for roles, and external systems that respond on their own. The main demo path never dead-ends.
+- Verified before hand-back — every flow is run and the key screens are rendered in a headless browser — then handed back with a short "how to demo it" walkthrough.
 - Ships as one HTML file with all libraries loaded via CDN — no build step, no separate assets.
 
 **What it produces:** `artefacts/change-visualisations/{YYYY-MM-DD}-{feature-slug}-prototype.html` (or a `{feature-slug}/` subfolder for a group folder with several related prototypes). No PDF — the HTML file is the only deliverable.
