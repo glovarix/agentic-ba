@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABAF: the Agentic Business Analysis Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #020a05; color: #fff; font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { touch-action: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .cap { position: fixed; left: 5.5vw; bottom: calc(76px + 5vh); width: min(41vw, 860px); visibility: hidden; pointer-events: none; }
+  .cap h2 { font-size: clamp(34px, 5.3vw, 104px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; padding-bottom: .1em; }
+  .cap h2 > div { padding-bottom: .16em; margin-bottom: -.16em; }
+  .cap.slim { width: 27vw; }
+  .cap p { margin-top: 1.1vw; font-size: clamp(16px, 1.55vw, 28px); line-height: 1.4; color: #bbf7d0; max-width: 32em; }
+  .cap.end { left: 0; right: 0; width: auto; text-align: center; bottom: calc(76px + 6vh); }
+  .cap.end h2 { font-size: clamp(24px, 3.1vw, 60px); line-height: 1.12; letter-spacing: -.035em; max-width: 21em; margin-inline: auto; text-wrap: balance; }
+  .cap.end p { margin-inline: auto; }
+  #ui { position: fixed; left: 5.5vw; right: 5.5vw; bottom: 22px; display: flex; align-items: center; gap: 16px; transition: opacity .5s; }
+  body.idle #ui { opacity: 0; }
+  body.idle { cursor: none; }
+  #ui:focus-within { opacity: 1 !important; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #86efac; outline-offset: 4px; border-radius: 4px; }
+  #ui > button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; }
+  #ui svg { width: 20px; height: 20px; fill: #fff; }
+  #track { flex: 1; display: flex; gap: 5px; }
+  #track button { height: 36px; display: flex; align-items: center; }
+  #track span { display: block; width: 100%; height: 3px; background: rgba(187, 247, 208, .22); overflow: hidden; }
+  #track i { display: block; height: 100%; background: #4ade80; transform: scaleX(0); transform-origin: 0 0; }
+  #fail { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; font-size: 20px; background: #020a05; }
+  @media (max-aspect-ratio: 1/1) { .cap, .cap.slim { width: 89vw; } .cap h2 { font-size: 11vw; } .cap.end h2 { font-size: 7vw; width: 89vw; } .cap p { font-size: 4.2vw; margin-top: 3vw; } }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Thousands of letters move from a storm of raw requests into ordered, verified documents"></canvas>
+
+<div class="cap"><h2>Every request starts as noise</h2><p>Emails, Slack notes, Kanban cards, voice transcripts.</p></div>
+<div class="cap"><h2>ABAF puts a harness around your AI agent</h2><p>Instructions, rules, templates, samples and folder structure, all in plain files.</p></div>
+<div class="cap"><h2>It works out what you need</h2><p>A change request, this time. You confirm before it writes.</p></div>
+<div class="cap"><h2>It reads your real code</h2><p>Every module, role and field, before drafting.</p></div>
+<div class="cap slim"><h2>Then it checks its own work</h2><p>Seven checks against that code. Wrong names get corrected.</p></div>
+<div class="cap"><h2>The noise is now knowledge</h2><p>Plain Markdown your whole team can review, like code.</p></div>
+<div class="cap end"><h2>The Agentic Business Analysis Framework, with Baxter, your agentic BA</h2><p>Open source and free at thedatadrivenlife.com</p></div>
+
+<nav id="ui" aria-label="Animation controls">
+  <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+  <div id="track"></div>
+  <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v2H5v5H3zM14 3h7v7h-2V5h-5zM3 14h2v5h5v2H3zM19 14h2v7h-7v-2h5z"/></svg></button>
+</nav>
+<div id="fail"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+
+<script id="vs" type="x-shader">#version 300 es
+precision highp float;
+layout(location=0) in vec2 q;
+layout(location=1) in vec4 aP; layout(location=2) in vec4 aC; layout(location=3) in vec4 aR; layout(location=4) in vec4 aG;
+layout(location=5) in vec4 bP; layout(location=6) in vec4 bC; layout(location=7) in vec4 bR; layout(location=8) in vec4 bG;
+uniform mat4 uView; uniform vec2 uProj, uShift, uMouse, uLit; uniform float uMix, uTime, uFocus, uBlur, uSwirl, uFog, uGlyphs, uPush;
+out vec2 vUv; out vec3 vCol; out float vLod;
+float hash(float n){ return fract(sin(n*12.9898)*43758.5453); }
+void place(vec4 P, vec4 R, vec4 G, float id, out vec3 p, out vec3 x, out vec3 y){
+  float a=R.y*uTime, c=cos(a), s=sin(a), k=R.x+a;
+  p=vec3(P.x*c+P.z*s, P.y, P.z*c-P.x*s); x=vec3(cos(k),0.,-sin(k)); y=vec3(0.,1.,0.);
+  float cx=cos(R.z), sx=sin(R.z), cz=cos(R.w), sz=sin(R.w);
+  mat3 T=mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.)*mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);
+  p=T*p; x=T*x; y=T*y;
+  p+=G.y*vec3(sin(uTime*.7+id*1.3),cos(uTime*.6+id*2.1),sin(uTime*.5+id*.7));
+}
+vec3 light(vec4 C, float lit){
+  float on=smoothstep(C.w-.015,C.w+.015,lit);
+  vec3 dim=vec3(.075,.10,.082);
+  float crest=exp(-pow((lit-C.w)*26.,2.))*step(.002,C.w)*step(C.w,1.);
+  return mix(dim,C.rgb,on)+crest*vec3(.75,1.,.8);
+}
+void main(){
+  float id=float(gl_InstanceID), h=hash(id+.37);
+  float m=clamp(uMix*1.9-h*.9,0.,1.); m=m*m*m*(m*(m*6.-15.)+10.);
+  vec3 pa,xa,ya,pb,xb,yb; place(aP,aR,aG,id,pa,xa,ya); place(bP,bR,bG,id,pb,xb,yb);
+  float fl=sin(m*3.14159), far=min(1.,distance(pa,pb)*.35);
+  vec3 p=mix(pa,pb,m);
+  float w=fl*far*uSwirl*(.5+h), cw=cos(w), sw=sin(w);
+  p=vec3(p.x*cw+p.z*sw,p.y,p.z*cw-p.x*sw);
+  p+=fl*far*1.7*vec3(sin(id*.37+p.y*.6+uTime),cos(id*.21+p.x*.5+uTime*.8),sin(id*.53+p.y*.4));
+  vec3 X=normalize(mix(xa,xb,m)+1e-4), Y=normalize(mix(ya,yb,m)+1e-4);
+  float tum=fl*far*(h-.5)*9.; vec3 X2=X*cos(tum)+Y*sin(tum); Y=Y*cos(tum)-X*sin(tum); X=X2;
+  float size=mix(aP.w,bP.w,m);
+  vec3 N=cross(X,Y);
+  vec4 v=uView*vec4(p+(X*q.x+Y*q.y)*size,1.);
+  vec3 vc=(uView*vec4(p,1.)).xyz;
+  float d=-vc.z;
+  float face=abs((mat3(uView)*N).z), front=step(0.,(mat3(uView)*N).z);
+  gl_Position=vec4(v.xy*uProj,(-v.z-.1)/60.*-v.z*.5,-v.z);
+  vec2 ndc=vc.xy*uProj/max(d,.01)+uShift, away=ndc-uMouse; away.x*=uProj.y/uProj.x;
+  float push=exp(-dot(away,away)*22.)*uPush;
+  gl_Position.xy+=(uShift+normalize(away+1e-4)*push*vec2(uProj.x/uProj.y,1.))*-v.z;
+  float g=m<.5?aG.x:bG.x;
+  bool same=abs(aG.x-bG.x)<.5&&far<.02;
+  if(!same&&m>.03&&m<.97) g=floor(hash(id+floor(uTime*13.+h*5.))*uGlyphs);
+  vec2 cell=vec2(mod(g,16.),floor(g/16.));
+  vUv=(cell+vec2(q.x+.5,.5-q.y))/vec2(16.,8.);
+  float off=abs(d-uFocus);
+  vLod=clamp(off*uBlur,0.,3.2);
+  vec3 col=mix(light(aC,uLit.x),light(bC,uLit.y),m);
+  col+=fl*far*vec3(.05,.20,.10);
+  vCol=col*exp(-max(d-uFocus,0.)*uFog)*mix(.30,1.,front)*smoothstep(.25,1.6,d)*mix(1.,.62,vLod/3.2)*(1.+push*4.);
+}</script>
+<script id="fs" type="x-shader">#version 300 es
+precision highp float; in vec2 vUv; in vec3 vCol; in float vLod; uniform sampler2D uTex; out vec4 o;
+void main(){ float a=max(textureLod(uTex,vUv,vLod).r, texture(uTex,vUv).r*step(vLod,.05)); o=vec4(vCol*a*1.5,1.); }</script>
+<script id="qv" type="x-shader">#version 300 es
+layout(location=0) in vec2 q; out vec2 u; void main(){ u=q+.5; gl_Position=vec4(q*2.,0.,1.); }</script>
+<script id="bf" type="x-shader">#version 300 es
+precision highp float; in vec2 u; uniform sampler2D t; uniform vec2 d; out vec4 o;
+void main(){ vec3 c=texture(t,u).rgb*.1964; c+=(texture(t,u+d*1.41).rgb+texture(t,u-d*1.41).rgb)*.2969; c+=(texture(t,u+d*3.29).rgb+texture(t,u-d*3.29).rgb)*.0945; c+=(texture(t,u+d*5.18).rgb+texture(t,u-d*5.18).rgb)*.0104; o=vec4(c,1.); }</script>
+<script id="cf" type="x-shader">#version 300 es
+precision highp float; in vec2 u; uniform sampler2D s,b1,b2; uniform float uTime,uAsp,uBloom,uFade,uAb,uShade; out vec4 o;
+float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+void main(){
+  vec2 c=u-.5; vec2 k=c*dot(c,c)*uAb;
+  vec3 s0=vec3(texture(s,u+k).r,texture(s,u).g,texture(s,u-k).b);
+  vec3 bl=texture(b1,u).rgb*.55+texture(b2,u).rgb*.95;
+  float r=length(c*vec2(uAsp,1.));
+  vec3 bg=mix(vec3(.010,.052,.027),vec3(.003,.013,.007),smoothstep(0.,1.05,r));
+  vec3 x=s0+bl*uBloom; x=1.-exp(-x*1.25);
+  float sh=smoothstep(.62,.12,u.x)*smoothstep(.80,.42,u.y); x*=1.-sh*.86*uShade;
+  x=(bg+x)*mix(1.,.62,smoothstep(.45,1.15,r))*uFade;
+  x+=(h(u*917.+fract(uTime))-.5)*.018;
+  o=vec4(x,1.);
+}</script>
+
+<script>
+(() => {
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const die = (m) => { $('#fail').textContent = m; $('#fail').style.display = 'grid'; };
+if (!window.gsap || !window.SplitText || !window.Observer) return die('The animation library didn’t load. Connect to the internet and reload this page.');
+gsap.registerPlugin(SplitText, Observer);
+const canvas = $('#c'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+if (!gl) return die('This animation needs WebGL 2. Try a current version of Chrome, Edge, Safari or Firefox.');
+
+/* ================= Letters ================= */
+const CH = ' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"()[]{}<>/\\|-_=+*#&@$%→✓•'.split('');
+const at = Object.fromEntries(CH.map((c, i) => [c, i]));
+const N = 16000, F = 16;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rr = (a, b) => a + (b - a) * rnd(), TAU = Math.PI * 2;
+const ADV = 0.43; // letter spacing as a share of glyph size
+
+const BONE = [0.62, 0.62, 0.56], GREY = [0.26, 0.30, 0.27], GREEN = [0.13, 0.80, 0.36], MINT = [0.55, 0.95, 0.70], WHITE = [0.95, 1, 0.96], AMBER = [1.0, 0.62, 0.12];
+const mul = (c, k) => c.map((v) => v * k);
+
+// A formation is a list of letters, each with a place, a colour and a moment to light up
+class Form {
+  constructor() { this.a = []; }
+  put(ch, x, y, z, s, c, o = {}) {
+    if (ch === ' ') return;
+    this.a.push([x, y, z, s, c[0], c[1], c[2], o.ord || 0, o.yaw || 0, o.spin || 0, o.tx || 0, o.tz || 0, at[ch] ?? 1 + (rnd() * 60 | 0), o.amp || 0, 0, 0]);
+  }
+  // straight line of text on a plane turned by yaw around (ox, oy, oz)
+  line(str, u, v, s, c, o = {}) {
+    const yaw = o.yaw || 0, cy = Math.cos(yaw), sy = Math.sin(yaw);
+    [...str].forEach((ch, i) => { const w = u + i * s * ADV * (o.track || 1); this.put(ch, (o.ox || 0) + w * cy, (o.oy || 0) + v, (o.oz || 0) - w * sy, s, typeof c === 'function' ? c(i) : c, o); });
+  }
+  // text wrapped round a cylinder
+  ring(str, r, y, s, c, o = {}) {
+    const n = Math.floor(TAU * r / (s * ADV)), st = o.start || 0, len = o.len || n;
+    for (let i = 0; i < len; i++) { const t = st + i / n * TAU; this.put(str[i % str.length], Math.sin(t) * r, y + (o.rise || 0) * i / n, Math.cos(t) * r, s, typeof c === 'function' ? c(i) : c, { ...o, yaw: t }); }
+  }
+  // large lettering built from small letters
+  big(str, cx, cy, cz, height, step, c, o = {}) {
+    const k = document.createElement('canvas').getContext('2d'), H = 120;
+    k.canvas.width = str.length * 100 + 60; k.canvas.height = 160; k.font = '700 ' + H + 'px "JetBrains Mono", monospace';
+    k.fillStyle = '#fff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(str, k.canvas.width / 2, 84);
+    const d = k.getImageData(0, 0, k.canvas.width, 160).data, sc = height / (H * 0.73), px = step / sc, yaw = o.yaw || 0; let j = 0;
+    for (let y = 0; y < 160; y += px) for (let x = 0; x < k.canvas.width; x += px) if (d[((y | 0) * k.canvas.width + (x | 0)) * 4] > 120) {
+      const u = (x - k.canvas.width / 2) * sc;
+      this.put(str[j++ % str.length], cx + u * Math.cos(yaw), cy - (y - 80) * sc, cz - u * Math.sin(yaw) + rr(-.05, .05), step * (o.gs || 1.75), mul(c, rr(.55, 1.15)), o.sweep ? { ...o, ord: o.sweep[0] + (x / k.canvas.width) * o.sweep[1] } : o);
+    }
+  }
+  // fill what is left with drifting dust, then shuffle so flights cross each other
+  done(perm, dust = {}) {
+    while (this.a.length < N) {
+      const t = rnd() * TAU, r = Math.pow(rnd(), .6) * (dust.r || 26) + (dust.min || 5);
+      this.put(CH[1 + (rnd() * 70 | 0)], Math.sin(t) * r + (dust.x || 0), rr(-1, 1) * (dust.h || 13), Math.cos(t) * r + (dust.z || 0), rr(.05, .17), mul(rnd() < .85 ? GREY : GREEN, rr(.35, 1.1)), { amp: .35, spin: rr(.005, .02), yaw: t });
+    }
+    const f = new Float32Array(N * F); for (let i = 0; i < N; i++) f.set(this.a[i], perm[i] * F); return f;
+  }
+}
+const shuffle = () => { const p = Uint32Array.from({ length: N }, (_, i) => i); for (let i = N - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; } return p; };
+
+/* ---------- 0. The storm ---------- */
+function storm() {
+  const f = new Form(), raw = ['can we add a bulk export to the orders list?', 'the reports page is broken again', 'URGENT!!', 'login returns 500', 'client says it should have been there already', 'see voice note', 'as discussed on the call', 'not sure which module this is', 'who can approve this?', 'fwd: fwd: re: quick change', 'just a small tweak', 'recurring invoices, like last time', 'it worked on staging?', 'need this by friday', 'duplicate name crashes it', 'which role sees this?', 'same as the other screen but different'];
+  while (f.a.length < N - 1200) {
+    const y = rr(-7.5, 8.5), k = (y + 8) / 16, r = 1.1 + k * k * 10.5 + rr(-.5, 1.6) * (0.3 + k), s = rr(.26, .5) * (0.7 + k * .5);
+    const p = raw[rnd() * raw.length | 0], hot = rnd(), c = hot < .07 ? AMBER : hot < .32 ? BONE : mul(BONE, rr(.22, .6));
+    f.ring(p, r, y, s, c, { start: rnd() * TAU, len: p.length, rise: rr(-.6, 1.6), spin: rr(.9, 1.25) * 1.5 / (0.8 + r * .42), tx: rr(-.13, .13), tz: rr(-.13, .13), amp: .06 });
+  }
+  return f.done(shuffle(), { r: 20, min: 3 });
+}
+
+/* ---------- 1. The harness ---------- */
+function harness() {
+  const f = new Form();
+  for (let i = 0; i < 3600; i++) { const y = 1 - 2 * (i + .5) / 3600, r = Math.sqrt(1 - y * y), t = i * 2.39996, R = 1.45; f.put(CH[1 + (rnd() * 62 | 0)], Math.sin(t) * r * R, y * R, Math.cos(t) * r * R, .15, mul(i % 9 ? GREEN : WHITE, rr(.5, 1.2)), { yaw: t, spin: .35, amp: .012 }); }
+  const rings = [
+    ['INSTRUCTIONS', 'who the agent is and the steps for each repeatable task. ', 2.5, .25, .15, .42],
+    ['RULES', 'never invent a requirement. always check the code. confirm before saving. ', 3.25, -1.0, .35, -.34],
+    ['TEMPLATES', 'BRD PRD PD TIP TC AI BR CR ERD DIA CLQ a fixed structure for every output. ', 4.0, .95, -.45, .27],
+    ['SAMPLES', 'worked examples the agent learns the standard from. ', 4.75, -.32, -.8, -.21],
+    ['FOLDER STRUCTURE', 'coderepo/ artefacts/ templates/ context/ where everything lives. ', 5.5, .12, .5, .16]];
+  rings.forEach(([name, txt, r, tx, tz, spin], i) => {
+    const o = { tx, tz, spin };
+    f.ring(name + '  •  ', r, 0, .52, i % 2 ? MINT : WHITE, o);
+    [-.36, .36].forEach((y, k) => f.ring(txt, r, y, .23, mul(GREEN, .8), { ...o, start: k * 2 }));
+    [-.52, -.62, .52, .62].forEach((y, k) => f.ring('-', r, y, .16, mul(GREEN, k % 2 ? .22 : .5), o));
+  });
+  return f.done(shuffle(), { r: 24, min: 9 });
+}
+
+/* ---------- 2. Ten kinds of answer ---------- */
+const kinds = ['BRD', 'PRD', 'PD', 'TIP', 'TC', 'AI', 'BR', 'CR', 'ERD', 'DIA'];
+function classify() {
+  const f = new Form();
+  kinds.forEach((k, i) => {
+    const col = i % 5 - 2, row = i < 5 ? 1 : 0, th = col * .30, R = 15, hit = k === 'CR';
+    f.big(k, Math.sin(th) * R, row ? 2.15 : -1.75, R - Math.cos(th) * R, 1.75, hit ? .085 : .115, hit ? GREEN : [.13, .22, .165], { yaw: -th, ord: .06 + i * .085, amp: .008 });
+  });
+  return f.done(shuffle(), { r: 24, min: 6, z: -8 });
+}
+
+/* ---------- 3. The code ---------- */
+function code() {
+  const f = new Form(), src = ['table orders {', '  id            uuid', '  customer_id   uuid', '  status        text', '  completed_at  timestamp', '  total         decimal', '}', 'role manager { read, write, approve }', 'role staff { read, write }', 'route GET /orders', '  allow(manager, staff)', '  return orders.where(status)', 'route POST /orders/export', '  allow(manager)', 'module billing { invoices, payments }', 'module reports { daily, monthly }', 'if (order.status === "submitted") {', '  await approve(order)', '}', 'export const OrderList = () => {', '  const selected = useSelection()', '  return table(orders, selected)', '}'];
+  const row = () => { let s = ''; while (s.length < 260) s += src[rnd() * src.length | 0].padEnd(34 + (rnd() * 12 | 0)); return s; };
+  const s = .56, z0 = 12, L = 260 * s * ADV, tint = (str) => { let c = GREEN; const w = []; for (const m of str.matchAll(/\S+\s*/g)) { c = /table|role|route|module|const|return|await|if/.test(m[0]) ? WHITE : /completed_at|manager|staff|orders/.test(m[0]) ? MINT : mul(GREEN, rr(.35, .8)); for (let i = 0; i < m[0].length; i++) w.push(c); } return w; };
+  const wall = (side, y, x) => { const str = row(), w = tint(str.trimStart()); [...str.trimStart()].forEach((ch, i) => { const d = i * s * ADV, z = side < 0 ? z0 - d : z0 - L + d; f.put(ch, x, y, z, s, w[i] || GREEN, { yaw: side < 0 ? Math.PI / 2 : -Math.PI / 2, ord: .02 + (z0 - z) / L * .96 }); }); };
+  for (let i = 0; i < 26; i++) { const y = -5.6 + i * .46; wall(-1, y, -4.6); wall(1, y, 4.6); }
+  return f.done(shuffle(), { r: 5, min: .5, h: 5, z: -20 });
+}
+
+/* ---------- 4. The document, before and after its checks ---------- */
+const docPerm = { p: null };
+function doc(fixed) {
+  seed = 4242; const f = new Form(), Y = -.16, o = { yaw: Y, ox: 0, oz: 0 };
+  const W = 8.6, H = 9.4, top = 4.5;
+  // the sheet itself: a fine weave of tiny letters
+  for (let j = 0; j < 84; j++) for (let i = 0; i < 96; i++) f.line(CH[1 + (rnd() * 62 | 0)], i / 95 * W, top + .1 - j / 83 * H, .085, mul(GREEN, (i < 1 || i > 94 || j < 1 || j > 82) ? 1.1 : rr(.05, .17)), { ...o, oz: -.12 });
+  const L = (t, y, s, c, ord) => f.line(t, .55, y, s, c, { ...o, ord });
+  L('[Orders] Bulk export', 3.65, .84, WHITE, .05);
+  L('Summary', 2.65, .46, GREEN, .16); L('Managers copy orders out one at', 2.13, .52, BONE, .22); L('a time. Export many in one go.', 1.62, .52, BONE, .28);
+  L('Module', .78, .46, GREEN, .38); L('Orders', .27, .52, BONE, .43);
+  L('In scope', -.57, .46, GREEN, .52); L('[ ] Add an Export button', -1.09, .52, BONE, .58); L('[ ] Set it to selected orders', -1.62, .52, BONE, .66); L('[ ] Add a column for', -2.15, .52, BONE, .74);
+  // both versions use the same number of letters, so only the wrong name changes
+  L(fixed ? '    completed at' : '    completion date', -2.68, .52, fixed ? MINT : AMBER, .8);
+  if (fixed) for (let i = 0; i < 3; i++) f.put('.', 7, -2.68, 0, 0, MINT, {}); // keep letter counts equal
+  const checks = [['! Names', 1], ['✓ Feasibility'], ['✓ Logic'], ['✓ Data model'], ['✓ Roles'], ['✓ Edge cases'], ['✓ UX']];
+  checks.forEach(([t, warn], i) => f.line(t, 0, 3.6 - i * 1.13, .84, fixed ? (warn ? AMBER : MINT) : GREY.map((v) => v * .28), { yaw: -.34, ox: 9.7, oz: 1.0, ord: fixed ? .08 + i * .135 : 0 }));
+  docPerm.p ||= shuffle();
+  return f.done(docPerm.p, { r: 24, min: 9, z: -6 });
+}
+
+/* ---------- 5. The library ---------- */
+function library() {
+  const f = new Form(), pages = 372, per = 27, words = ['orders list', 'add export', 'who can see', 'staff role', 'manager', 'set status', 'in scope', 'test steps', 'as built', 'invoices', 'verified', 'approved', 'move field', 'rename tab', 'show total', 'fix error', 'user story', 'edge case', 'data model', 'why it helps', 'reports', 'billing'];
+  for (let p = 0; p < pages; p++) {
+    const t0 = p / per * TAU + (p % 2 ? .0 : 0), y0 = (p / per - pages / per / 2) * 2.05, tone = rr(.55, 1.15), s = .235, R = 5.7 + y0 * y0 * .035 + (p % 2 ? .3 : 0);
+    const name = kinds[rnd() * kinds.length | 0];
+    for (let l = 0; l < 6; l++) { const word = l ? words[rnd() * words.length | 0] : name, n = word.length; for (let i = 0; i < n; i++) { const t = t0 + (i - 5) * s * (l ? 1 : 1.35) * ADV / R; f.put(word[i], Math.sin(t) * R, y0 + .62 - l * .235, Math.cos(t) * R, l === 0 ? s * 1.35 : s, l === 0 ? WHITE : mul(p % 5 ? GREEN : MINT, tone), { yaw: t, spin: .1 }); } }
+  }
+  return f.done(shuffle(), { r: 26, min: 9, h: 16 });
+}
+
+/* ---------- 6. The mark ---------- */
+async function mark() {
+  const f = new Form(), S = 360, k = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); k.canvas.width = k.canvas.height = S;
+  try {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    await new Promise((ok, no) => { im.onload = ok; im.onerror = no; setTimeout(no, 5000); im.src = 'https://www.thedatadrivenlife.com/agentic-ba-logo.png'; });
+    k.drawImage(im, 0, 0, S, S);
+  } catch { k.fillStyle = '#4ade80'; k.font = '700 300px Inter, sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('B', S / 2, S / 2 + 12); }
+  const d = k.getImageData(0, 0, S, S).data, pts = []; let x0 = S, x1 = 0, y0 = S, y1 = 0;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4, lum = (d[i] + d[i + 1] * 2 + d[i + 2]) / 1020; if (d[i + 3] > 140 && lum > .27) { pts.push([x, y, d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  const sc = 3.5 / (x1 - x0), keep = Math.min(1, 6200 / pts.length);
+  for (const [x, y, r, g, b] of pts) if (rnd() < keep) f.put(CH[1 + (rnd() * 62 | 0)], (x - (x0 + x1) / 2) * sc + rr(-.02, .02), 2.55 - (y - (y0 + y1) / 2) * sc, rr(-.08, .08), .085, [r * r * 1.0, g * g * 1.05, b * b * .9], { ord: .05 + (x - x0) / (x1 - x0) * .25 + (y - y0) / (y1 - y0) * .15, amp: .006 });
+  f.big('ABAF', 0, -1.05, 0, 2.7, .062, [.42, 1.0, .46], { gs: 2.3, sweep: [.4, .55], amp: .006 });
+  return f.done(shuffle(), { r: 24, min: 7 });
+}
+
+/* ================= WebGL ================= */
+const prog = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, id]) => { const s = gl.createShader(t); gl.shaderSource(s, $(id).textContent); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(id + ': ' + gl.getShaderInfoLog(s)); gl.attachShader(p, s); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+const P = prog('#vs', '#fs'), B = prog('#qv', '#bf'), C = prog('#qv', '#cf');
+const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW);
+const hdr = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+let T = {}, W = 0, H = 0;
+const target = (w, h) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, hdr ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
+let quality = Math.min(devicePixelRatio || 1, 2);
+function size() {
+  W = canvas.width = Math.max(2, Math.round(innerWidth * quality)); H = canvas.height = Math.max(2, Math.round(innerHeight * quality));
+  Object.values(T).forEach((x) => { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); });
+  const q = (k) => [Math.max(2, W / k | 0), Math.max(2, H / k | 0)];
+  T = { s: target(W, H), a1: target(...q(3)), a2: target(...q(3)), b1: target(...q(10)), b2: target(...q(10)) };
+}
+let atlas;
+function makeAtlas() {
+  const k = document.createElement('canvas').getContext('2d'); k.canvas.width = 1024; k.canvas.height = 512; k.fillStyle = '#000'; k.fillRect(0, 0, 1024, 512); k.fillStyle = '#fff'; k.font = '700 44px "JetBrains Mono", Menlo, monospace'; k.textAlign = 'center'; k.textBaseline = 'middle';
+  CH.forEach((c, i) => k.fillText(c, (i % 16) * 64 + 32, (i >> 4) * 64 + 34));
+  atlas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, k.canvas); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+}
+const vaos = [];
+function makeVaos(forms) {
+  const bufs = forms.map((f) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW); return b; });
+  for (let i = 0; i < bufs.length - 1; i++) {
+    const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    [bufs[i], bufs[i + 1]].forEach((b, k) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); for (let j = 0; j < 4; j++) { const l = 1 + k * 4 + j; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, F * 4, j * 16); gl.vertexAttribDivisor(l, 1); } });
+    vaos.push(v);
+  }
+  gl.bindVertexArray(null);
+}
+
+/* ================= What GSAP animates ================= */
+const S = { p: 0, x: 0, y: 0, z: 9, tx: 0, ty: 0, tz: 0, roll: 0, fov: 50, sx: 0, sy: 0, focus: 9, blur: .12, fog: .05, swirl: 1.5, bloom: .9, fade: 0, shade: 0, ab: .018, push: .07, mx: 0, my: 0, px: 9, py: 9 };
+const lit = [1, 1, 0, 0, 0, 0, 1, 0].map((v) => ({ v }));
+let clock = 0;
+function draw() {
+  if (!vaos.length) return;
+  const seg = Math.min(vaos.length - 1, Math.floor(S.p)), mix = S.p - seg, asp = W / H, tall = asp < 1;
+  let e = [S.x + S.mx * .9, S.y + S.my * .6, S.z], t = [S.tx, S.ty, S.tz];
+  const sub = (a, b) => a.map((v, i) => v - b[i]), nrm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const z = nrm(sub(e, t)), x = nrm(crs([Math.sin(S.roll), Math.cos(S.roll), 0], z)), y = crs(z, x);
+  const V = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
+  const f = 1 / Math.tan(S.fov * Math.PI / 360) * Math.min(1, asp / 1.55) * (tall ? 1.25 : 1);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.s.f); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(P.p); gl.bindVertexArray(vaos[seg]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas);
+  const u = P.u; gl.uniform1i(u.uTex, 0); gl.uniformMatrix4fv(u.uView, false, V); gl.uniform2f(u.uProj, f / asp, f);
+  gl.uniform2f(u.uShift, tall ? 0 : S.sx, tall ? .3 : S.sy); gl.uniform2f(u.uMouse, S.px, S.py); gl.uniform2f(u.uLit, lit[seg].v, lit[seg + 1].v);
+  gl.uniform1f(u.uMix, mix); gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uFocus, S.focus); gl.uniform1f(u.uBlur, S.blur); gl.uniform1f(u.uSwirl, S.swirl); gl.uniform1f(u.uFog, S.fog); gl.uniform1f(u.uGlyphs, CH.length); gl.uniform1f(u.uPush, S.push);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+  // glow
+  gl.disable(gl.BLEND); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.useProgram(B.p); gl.uniform1i(B.u.t, 0);
+  const blur = (src, dst, dx, dy) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); gl.viewport(0, 0, dst.w, dst.h); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(B.u.d, dx / dst.w, dy / dst.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  blur(T.s, T.a1, 1, 0); blur(T.a1, T.a2, 0, 1); blur(T.a2, T.a1, 1.6, 0); blur(T.a1, T.a2, 0, 1.6);
+  blur(T.a2, T.b1, 1, 0); blur(T.b1, T.b2, 0, 1); blur(T.b2, T.b1, 2, 0); blur(T.b1, T.b2, 0, 2);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(C.p);
+  [[T.s, 's'], [T.a2, 'b1'], [T.b2, 'b2']].forEach(([x, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(C.u[n], i); });
+  gl.uniform1f(C.u.uTime, clock); gl.uniform1f(C.u.uAsp, asp); gl.uniform1f(C.u.uBloom, S.bloom); gl.uniform1f(C.u.uFade, S.fade); gl.uniform1f(C.u.uAb, S.ab); gl.uniform1f(C.u.uShade, tall ? 0 : S.shade);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
+}
+
+/* ================= The film ================= */
+let tl; const marks = [];
+function film() {
+  const caps = $$('.cap').map((el) => ({ el, h: SplitText.create(el.querySelector('h2'), { type: 'lines,words,chars', mask: 'lines' }), p: SplitText.create(el.querySelector('p'), { type: 'lines', mask: 'lines' }) }));
+  tl = gsap.timeline({ paused: true });
+  const cam = (to, d, at, ease = 'power2.inOut') => tl.to(S, { ...to, duration: d, ease }, at);
+  const morph = (p, d, at) => tl.to(S, { p, duration: d, ease: 'sine.inOut' }, at);
+  const say = (i, a, b) => {
+    const c = caps[i];
+    tl.set(c.el, { autoAlpha: 1 }, a); if (b) { tl.to(S, { shade: 1, duration: 1.2 }, a - .4); tl.to(S, { shade: 0, duration: .8 }, b); }
+    tl.fromTo(c.h.chars, { yPercent: 125, rotation: 9 }, { yPercent: 0, rotation: 0, duration: 1.1, ease: 'expo.out', stagger: { amount: .5 } }, a);
+    tl.fromTo(c.p.lines, { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: .1 }, a + .55);
+    if (b) { tl.to(c.h.chars, { yPercent: -115, duration: .6, ease: 'power3.in', stagger: { amount: .22 } }, b); tl.to(c.p.lines, { yPercent: -110, duration: .5, ease: 'power3.in' }, b); tl.set(c.el, { autoAlpha: 0 }, b + .85); }
+  };
+  const scene = (t) => marks.push({ t });
+
+  // 0  Storm: inside the noise, then out far enough to see its shape
+  scene(0);
+  tl.set(S, { x: 7.2, y: 3.4, z: 7.6, tx: -3.5, ty: 3.9, tz: 3.2, roll: .3, fov: 66, focus: 4.5, blur: .34, fog: .05, sx: 0, sy: 0 }, 0);
+  tl.to(S, { fade: 1, duration: 1.6, ease: 'power1.out' }, 0);
+  cam({ x: 0, y: .8, z: 17.5, tx: 0, ty: .7, tz: 0, roll: -.05, fov: 46, focus: 16, blur: .15, sx: .3, sy: .03 }, 5.2, 0, 'power3.inOut');
+  say(0, 3.4, 7.2);
+  cam({ y: 1.6, z: 15.8 }, 3, 5.2, 'sine.inOut');
+
+  // 1  Harness: the storm is caught by five rings
+  scene(7.4);
+  morph(1, 3.2, 7.4);
+  cam({ x: -3.5, y: 2.2, z: 14.6, ty: 0, roll: .06, fov: 44, focus: 13.5, blur: .16, fog: .06, sx: .38, sy: .05 }, 3.4, 7.4);
+  say(1, 9.8, 14.4);
+  cam({ x: 3.2, y: -.6, z: 13.4, roll: -.04 }, 4.6, 10.8, 'sine.inOut');
+
+  // 2  Classify: one of ten answers catches light
+  scene(14.6);
+  morph(2, 2.8, 14.6);
+  cam({ x: 0, y: .3, z: 20.5, tx: 0, ty: .1, tz: 0, roll: 0, fov: 42, focus: 19.5, blur: .1, fog: .03, sx: 0, sy: .3 }, 3, 14.6);
+  tl.to(lit[2], { v: .655, duration: 1.7, ease: 'none' }, 17.3);
+  say(2, 17.0, 21.4);
+  cam({ x: 3.4, y: -1.2, z: 9.2, tx: 4.5, ty: -1.75, tz: .7, focus: 8.4, blur: .3, sx: .22, sy: .26 }, 2.6, 18.7, 'power3.inOut');
+
+  // 3  Code: fly down a corridor of source while the light runs ahead
+  scene(21.6);
+  morph(3, 2.6, 21.6);
+  cam({ x: 0, y: -.3, z: 13, tx: 0, ty: -.2, tz: -10, roll: .0, fov: 62, focus: 9, blur: .1, fog: .035, sx: .12, sy: .04 }, 2.6, 21.6);
+  tl.to(lit[3], { v: 1, duration: 5.4, ease: 'power1.in' }, 23.4);
+  cam({ z: -27, tz: -50, roll: .22, fov: 82, ab: .11 }, 5.6, 23.6, 'power2.in');
+  say(3, 23.9, 28.4);
+
+  // 4  Document: written line by line, then checked
+  scene(28.6);
+  morph(4, 2.6, 28.4);
+  cam({ x: 5.2, y: .3, z: 19.6, tx: 7.1, ty: 0, tz: 0, roll: 0, fov: 42, focus: 19, blur: .22, fog: .05, sx: .31, sy: .06, ab: .018 }, 2.4, 28.7, 'power3.out');
+  tl.to(lit[4], { v: 1, duration: 2.2, ease: 'none' }, 30.6);
+  say(4, 31.0, 38.6);
+  cam({ x: 6.6, z: 18.6, focus: 18.2 }, 5, 31.6, 'sine.inOut');
+  morph(5, 1.5, 33.2);
+  tl.set(lit[5], { v: 0 }, 0);
+  tl.to(lit[5], { v: 1, duration: 3.6, ease: 'none' }, 33.6);
+
+  // 5  Library: out of one page, up the tower
+  scene(38.8);
+  morph(6, 3, 38.6);
+  cam({ x: 0, y: 2.6, z: 10.6, tx: 0, ty: 1.2, tz: 0, roll: .1, fov: 56, focus: 5, blur: .16, fog: .045, sx: .34, sy: 0 }, 3.2, 38.6);
+  say(5, 41.2, 47.0);
+  cam({ y: -9, z: 23, ty: 1.2, roll: -.09, fov: 54, focus: 19, blur: .09, fog: .035, sx: .36 }, 6, 41.4, 'sine.inOut');
+
+  // 6  Mark
+  scene(47.2);
+  tl.to(S, { swirl: 3.4, duration: .1 }, 47.1);
+  morph(7, 3.4, 47.2);
+  cam({ x: 0, y: 0, z: 17, tx: 0, ty: 0, roll: 0, fov: 40, focus: 17, blur: .14, sx: 0, sy: .23 }, 3.6, 47.2);
+  tl.to(lit[7], { v: 1.1, duration: 2.2, ease: 'power1.inOut' }, 49.9);
+  tl.to(S, { bloom: 1.5, duration: .8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 50.9);
+  say(6, 50.9);
+  cam({ z: 16.2 }, 5, 50.8, 'sine.out');
+  tl.to({}, { duration: .1 }, 56);
+}
+
+/* ================= Controls ================= */
+function controls() {
+  const total = tl.duration(), track = $('#track'), names = ['Noise', 'Harness', 'Classify', 'Code', 'Checks', 'Knowledge', 'ABAF'];
+  marks.forEach((m, i) => {
+    m.end = marks[i + 1]?.t ?? total; const b = document.createElement('button'); b.style.flex = m.end - m.t; b.innerHTML = '<span><i></i></span>'; b.title = names[i]; b.setAttribute('aria-label', 'Go to ' + names[i]);
+    b.onclick = (e) => { const r = b.getBoundingClientRect(); go(m.t + (e.detail ? (e.clientX - r.left) / r.width : 0) * (m.end - m.t)); }; track.append(b); m.i = b.querySelector('i');
+  });
+  let goal = null;
+  const seek = (t, d) => { goal = gsap.utils.clamp(0, total, t); gsap.to(tl, { time: goal, duration: d, ease: 'power2.out', overwrite: true, onComplete: () => (goal = null) }); };
+  const go = (t) => { gsap.killTweensOf(tl); goal = null; tl.time(t); };
+  const toggle = () => { gsap.killTweensOf(tl); goal = null; tl.time() >= total ? tl.restart() : tl.paused(!tl.paused()); };
+  $('#play').onclick = toggle;
+  $('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  addEventListener('keydown', (e) => {
+    const c = marks.findLastIndex((m) => tl.time() >= m.t - .01);
+    if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); }
+    if (e.key === 'ArrowRight' && marks[c + 1]) go(marks[c + 1].t);
+    if (e.key === 'ArrowLeft') go(marks[Math.max(0, tl.time() - marks[c].t > 1 ? c : c - 1)].t);
+    if (e.key === 'f') $('#full').click();
+  });
+  // Scroll or swipe to scrub through the film by hand
+  Observer.create({ target: window, type: 'wheel,touch', tolerance: 4, ignore: '#ui', onChangeY: (o) => { tl.pause(); seek((goal ?? tl.time()) + (o.event.type === 'wheel' ? o.deltaY : -o.deltaY * 2) * .006, .9); } });
+  // The camera leans with the pointer, and letters part around it
+  const mx = gsap.quickTo(S, 'mx', { duration: 1.4, ease: 'power3' }), my = gsap.quickTo(S, 'my', { duration: 1.4, ease: 'power3' }), px = gsap.quickTo(S, 'px', { duration: .5, ease: 'power3' }), py = gsap.quickTo(S, 'py', { duration: .5, ease: 'power3' });
+  let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.toggle('idle', !tl.paused()), 2600); };
+  addEventListener('pointermove', (e) => { const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / innerHeight * 2; if (S.px === 9) { S.px = x; S.py = y; } mx(x); my(y); px(x); py(y); wake(); }); wake();
+  let last = '';
+  return () => {
+    const t = tl.time(); marks.forEach((m) => (m.i.style.transform = `scaleX(${gsap.utils.clamp(0, 1, (t - m.t) / (m.end - m.t))})`));
+    const st = t >= total ? 'Replay' : tl.paused() ? 'Play' : 'Pause';
+    if (st !== last) { last = st; $('#play').setAttribute('aria-label', st); $('#play path').setAttribute('d', { Play: 'M7 4l13 8-13 8z', Pause: 'M6 4h4v16H6zM14 4h4v16h-4z', Replay: 'M12 5a7 7 0 1 1-6.7 5H2l4.500-5.500L11 10H7.400A5 5 0 1 0 12 7z' }[st]); if (st !== 'Pause') document.body.classList.remove('idle'); }
+  };
+}
+
+(async () => {
+  await Promise.race([Promise.all(['700 44px "JetBrains Mono"', '600 80px Inter', '400 20px Inter'].map((f) => document.fonts.load(f, 'Baxter✓→'))), new Promise((r) => setTimeout(r, 4000))]).catch(() => {});
+  size(); makeAtlas();
+  makeVaos([storm(), harness(), classify(), code(), doc(false), doc(true), library(), await mark()]);
+  film(); const ui = controls();
+  // Drop resolution once if this machine can't keep up
+  let slow = 0, frames = 0;
+  gsap.ticker.lagSmoothing(400, 33);
+  gsap.ticker.add((time, dt) => { clock += Math.min(dt, 60) / 1000; draw(); ui(); if (!document.hidden && frames++ > 60) { slow = dt > 26 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && quality > 1) { quality = Math.max(1, quality * .7); slow = 0; frames = 0; size(); } } });
+  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(size, 80); });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm) { tl.time(5.5); } else tl.play();
+  window.film = { tl, S, lit, draw, marks, get quality() { return quality; } };
+})().catch((e) => { console.error(e); die('The animation couldn’t start: ' + e.message); });
+})();
+</script>
+</body>
+</html>
