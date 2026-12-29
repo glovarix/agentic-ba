@@ -1,0 +1,110 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<section id="how-abaf-works" class="scroll-mt-16 border-t border-zinc-200 bg-white py-16 dark:border-zinc-800 dark:bg-zinc-950">
+  <div class="mx-auto max-w-5xl px-6">
+    <h2 id="how-abaf-works-title" class="text-center text-3xl font-bold text-balance text-zinc-900 dark:text-white">See AI-enabled business analysis in action</h2>
+
+    <!-- The box keeps its place on the page while the stage inside it is expanded -->
+    <div id="abaf-box" class="mt-8 aspect-[4/5] w-full sm:aspect-video">
+      <div id="abaf-stage" class="relative h-full w-full overflow-hidden rounded-xl bg-[#020a05]">
+        <iframe
+          id="abaf-frame"
+          data-src={`${base}how-abaf-works.html?embed`}
+          title="Animation: how the Agentic Business Analysis Framework works"
+          class="absolute inset-0 h-full w-full border-0"
+          allow="fullscreen"
+        ></iframe>
+        <button
+          id="abaf-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="abaf-stage"
+          class="absolute right-3 top-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-primary-200/35 bg-[#020a05]/75 px-4 text-base font-medium text-white transition-colors hover:border-primary-400 hover:bg-primary-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300 sm:right-4 sm:top-4"
+        >
+          <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path id="abaf-toggle-icon" d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"></path>
+          </svg>
+          <span id="abaf-toggle-text">Expand</span>
+        </button>
+        <noscript><p class="absolute inset-0 grid place-items-center p-6 text-center text-white">This animation needs JavaScript.</p></noscript>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const box = document.getElementById('abaf-box')!;
+  const stage = document.getElementById('abaf-stage')!;
+  const frame = document.getElementById('abaf-frame') as HTMLIFrameElement;
+  const toggle = document.getElementById('abaf-toggle')!;
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const icons = { open: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', close: 'M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7' };
+  let expanded = false, moving = false, ready = false, restart = false;
+
+  const load = () => { if (!frame.src) frame.src = frame.dataset.src!; };
+  const tell = (data: object) => frame.contentWindow?.postMessage(data, location.origin);
+
+  // Load only when the reader is getting close
+  const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { load(); near.disconnect(); } }, { rootMargin: '400px' });
+  near.observe(box);
+
+  // Everything except the stage steps aside for keyboard and screen reader users
+  const others = () => {
+    const list: Element[] = [];
+    for (let el: Element = stage; el !== document.body; el = el.parentElement!) list.push(...[...el.parentElement!.children].filter((x) => x !== el && x.tagName !== 'SCRIPT'));
+    return list;
+  };
+  let aside: Element[] = [];
+
+  // Where the full window has to shrink to, to sit exactly over the box
+  const small = () => {
+    const r = box.getBoundingClientRect(), w = root.clientWidth, h = window.innerHeight, k = Math.max(r.width / w, r.height / h);
+    const cutX = (w - r.width / k) / 2, cutY = (h - r.height / k) / 2;
+    return { transform: `translate(${r.left - cutX * k}px, ${r.top - cutY * k}px) scale(${k})`, clipPath: `inset(${cutY}px ${cutX}px round ${12 / k}px)` };
+  };
+  const full = { transform: 'none', clipPath: 'inset(0px 0px round 0px)' };
+
+  const set = async (on: boolean) => {
+    if (on === expanded || moving) return;
+    moving = true; expanded = on; load();
+    toggle.setAttribute('aria-expanded', String(on));
+    document.getElementById('abaf-toggle-text')!.textContent = on ? 'Collapse' : 'Expand';
+    document.getElementById('abaf-toggle-icon')!.setAttribute('d', on ? icons.close : icons.open);
+    const timing = { duration: calm.matches ? 0 : 420, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' as const };
+    if (on) {
+      const gap = window.innerWidth - root.clientWidth;
+      root.style.overflow = 'hidden'; if (gap) document.body.style.paddingRight = gap + 'px';
+      const from = small();
+      Object.assign(stage.style, { position: 'fixed', inset: '0', width: 'auto', height: 'auto', zIndex: '100', borderRadius: '0', transformOrigin: '0 0' });
+      stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-labelledby', 'how-abaf-works-title');
+      aside = others().filter((el) => !el.hasAttribute('inert')); aside.forEach((el) => el.setAttribute('inert', ''));
+      const a = stage.animate([from, full], timing); await a.finished; a.cancel();
+      tell({ abaf: 'open', on: true });
+    } else {
+      tell({ abaf: 'open', on: false });
+      const a = stage.animate([full, small()], timing); await a.finished;
+      stage.removeAttribute('style'); a.cancel();
+      ['role', 'aria-modal', 'aria-labelledby'].forEach((name) => stage.removeAttribute(name));
+      aside.forEach((el) => el.removeAttribute('inert')); aside = [];
+      root.style.overflow = ''; document.body.style.paddingRight = '';
+    }
+    toggle.focus({ preventScroll: true });
+    moving = false;
+  };
+
+  toggle.addEventListener('click', () => set(!expanded));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== frame.contentWindow) return;
+    if (e.data?.abaf === 'esc') set(false);
+    if (e.data?.abaf === 'ready') { ready = true; if (expanded) tell({ abaf: 'open', on: true }); if (restart) { restart = false; tell({ abaf: 'restart' }); } }
+  });
+
+  // "See how ABAF works" in the hero scrolls here and plays from the start
+  document.querySelectorAll('a[href="#how-abaf-works"]').forEach((link) => link.addEventListener('click', () => {
+    load(); if (ready) tell({ abaf: 'restart' }); else restart = true;
+  }));
+</script>

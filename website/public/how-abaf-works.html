@@ -20,6 +20,16 @@
   .cap.end { left: 0; right: 0; width: auto; text-align: center; bottom: calc(76px + 6vh); }
   .cap.end h2 { font-size: clamp(24px, 3.1vw, 60px); line-height: 1.12; letter-spacing: -.035em; max-width: 21em; margin-inline: auto; text-wrap: balance; }
   .cap.end p { margin-inline: auto; }
+  .cap.here { left: 0; right: 0; width: auto; text-align: center; bottom: calc(76px + 5vh); }
+  .cap.here h2 { font-size: clamp(30px, 5.6vw, 110px); }
+  .cap.here p { margin-inline: auto; }
+  body.embed:not(.open) { touch-action: auto; }
+  body.embed #back, body.embed #full { display: none; }
+  #back { position: fixed; left: 5.5vw; top: 22px; z-index: 2; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px 0 14px; border: 1px solid rgba(187, 247, 208, .35); border-radius: 8px; background: rgba(2, 10, 5, .72); color: #fff; font-size: 16px; font-weight: 500; text-decoration: none; transition: background .2s, border-color .2s; }
+  #back:hover { background: #14532d; border-color: #4ade80; }
+  #back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cap a { color: #fff; pointer-events: auto; text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid #86efac; outline-offset: 4px; border-radius: 4px; }
   #ui { position: fixed; left: 5.5vw; right: 5.5vw; bottom: 22px; display: flex; align-items: center; gap: 16px; transition: opacity .5s; }
   body.idle #ui { opacity: 0; }
   body.idle { cursor: none; }
@@ -33,19 +43,24 @@
   #track span { display: block; width: 100%; height: 3px; background: rgba(187, 247, 208, .22); overflow: hidden; }
   #track i { display: block; height: 100%; background: #4ade80; transform: scaleX(0); transform-origin: 0 0; }
   #fail { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; font-size: 20px; background: #020a05; }
-  @media (max-aspect-ratio: 1/1) { .cap, .cap.slim { width: 89vw; } .cap h2 { font-size: 11vw; } .cap.end h2 { font-size: 7vw; width: 89vw; } .cap p { font-size: 4.2vw; margin-top: 3vw; } }
+  @media (max-aspect-ratio: 1/1) { .cap, .cap.slim { width: 89vw; } .cap h2 { font-size: 11vw; } .cap.end h2 { font-size: 7vw; width: 89vw; } .cap.here h2 { font-size: 10vw; width: 89vw; margin-inline: auto; } .cap.here p { max-width: 89vw; } .cap p { font-size: 4.2vw; margin-top: 3vw; } }
 </style>
 </head>
 <body>
 <canvas id="c" role="img" aria-label="Thousands of letters move from a storm of raw requests into ordered, verified documents"></canvas>
 
-<div class="cap"><h2>Every request starts as noise</h2><p>Emails, Slack notes, Kanban cards, voice transcripts.</p></div>
-<div class="cap"><h2>ABAF puts a harness around your AI agent</h2><p>Instructions, rules, templates, samples and folder structure, all in plain files.</p></div>
-<div class="cap"><h2>It works out what you need</h2><p>A change request, this time. You confirm before it writes.</p></div>
-<div class="cap"><h2>It reads your real code</h2><p>Every module, role and field, before drafting.</p></div>
-<div class="cap slim"><h2>Then it checks its own work</h2><p>Seven checks against that code. Wrong names get corrected.</p></div>
-<div class="cap"><h2>The noise is now knowledge</h2><p>Plain Markdown your whole team can review, like code.</p></div>
-<div class="cap end"><h2>The Agentic Business Analysis Framework, with Baxter, your agentic BA</h2><p>Open source and free at thedatadrivenlife.com</p></div>
+<a id="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to site</a>
+
+<div class="cap"><h2>“Just a small tweak”</h2><p>Then comes the rework.</p></div>
+<div class="cap"><h2>You hold it all together</h2><p>What if you had help?</p></div>
+<div class="cap"><h2>Put an agent to work</h2><p>On your terms, by your rules.</p></div>
+<div class="cap"><h2>Rough notes in.<br>Clear specs out.</h2><p>Eleven templates, yours to edit.</p></div>
+<div class="cap"><h2>Grounded in real code</h2><p>Not guesswork.</p></div>
+<div class="cap slim"><h2>Caught before it’s built</h2><p>You have the final say.</p></div>
+<div class="cap"><h2>Then ask for more</h2><p>One command each.</p></div>
+<div class="cap"><h2>Noise becomes knowledge</h2><p>For your whole team.</p></div>
+<div class="cap here"><h2>AI-enabled business analysis is here</h2><p>You lead. Baxter does the legwork.</p></div>
+<div class="cap end"><h2>The Agentic Business Analysis Framework, with Baxter, your agentic BA</h2><p>Open source and free. <a href="/getting-started/" target="_top">Get started at thedatadrivenlife.com</a></p></div>
 
 <nav id="ui" aria-label="Animation controls">
   <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
@@ -130,7 +145,7 @@ void main(){
   float r=length(c*vec2(uAsp,1.));
   vec3 bg=mix(vec3(.010,.052,.027),vec3(.003,.013,.007),smoothstep(0.,1.05,r));
   vec3 x=s0+bl*uBloom; x=1.-exp(-x*1.25);
-  float sh=smoothstep(.62,.12,u.x)*smoothstep(.80,.42,u.y); x*=1.-sh*.86*uShade;
+  float sh=uAsp>=1.?smoothstep(.62,.12,u.x)*smoothstep(.80,.42,u.y):uAsp>.65?smoothstep(.62,.42,u.y):smoothstep(.40,.28,u.y); x*=1.-sh*.86*uShade;
   x=(bg+x)*mix(1.,.62,smoothstep(.45,1.15,r))*uFade;
   x+=(h(u*917.+fract(uTime))-.5)*.018;
   o=vec4(x,1.);
@@ -142,6 +157,8 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const die = (m) => { $('#fail').textContent = m; $('#fail').style.display = 'grid'; };
 if (!window.gsap || !window.SplitText || !window.Observer) return die('The animation library didn’t load. Connect to the internet and reload this page.');
 gsap.registerPlugin(SplitText, Observer);
+const embed = parent !== window && new URLSearchParams(location.search).has('embed');
+document.body.classList.toggle('embed', embed);
 const canvas = $('#c'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
 if (!gl) return die('This animation needs WebGL 2. Try a current version of Chrome, Edge, Safari or Firefox.');
 
@@ -156,6 +173,9 @@ const ADV = 0.43; // letter spacing as a share of glyph size
 const BONE = [0.62, 0.62, 0.56], GREY = [0.26, 0.30, 0.27], GREEN = [0.13, 0.80, 0.36], MINT = [0.55, 0.95, 0.70], WHITE = [0.95, 1, 0.96], AMBER = [1.0, 0.62, 0.12];
 const mul = (c, k) => c.map((v) => v * k);
 
+const ICONS = {
+  mail: 'M3 5h18v14H3zM3 6l9 7 9-7', chat: 'M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5', mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8.500 21h7', board: 'M3 4h18v16H3zM9 4v16M15 4v16M5 8h2M11 8h2M11 12h2M17 8h2', phone: 'M6 3h4l1.500 5-2.500 2a12 12 0 0 0 5 5l2-2.500 5 1.500v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z',
+  edit: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', list: 'M4 6h1M4 12h1M4 18h1M9 6h11M9 12h11M9 18h11', tick: 'M4 12.500l5 5L20 6.500', badge: 'M12 2.500a9.500 9.500 0 1 0 0 19a9.500 9.500 0 0 0 0-19zM7.500 12.500l3 3 6-6.500', data: 'M3 4h7v6H3zM14 14h7v6h-7zM6.500 10v7H14', ask: 'M8 8.500a4 4 0 1 1 5.500 3.700c-1 .5-1.500 1.300-1.500 2.800M12 19.500v.1', flow: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4', book: 'M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14', spark: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5', tool: 'M4 20l8-8M14 4a5 5 0 0 0-3 7l2 2a5 5 0 0 0 7-6l-3 3-3-.500-.500-3z', bug: 'M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM8 9h8M3 13h5M16 13h5M4 6l4 3M20 6l-4 3M4 20l4-3M20 20l-4-3', goal: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z', screen: 'M3 4h18v13H3zM3 8h18M8 21h8', tag: 'M3 3h9l9 9-9 9-9-9zM7.500 7.500v.1', bulb: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', shield: 'M12 3l8 3v6c0 5-4 8-8 9.500C8 20 4 17 4 12V6zM8.500 12l2.500 2.500 4.500-5', split: 'M6 3v18M6 14c0-5 12-2 12-9M15.500 6.500L18 4l2.500 2.500', people: 'M9 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM3 20c0-8 12-8 12 0M16 5.500a3 3 0 0 1 0 5.500M18 14.500c2 1 3 3 3 5.500' };
 // A formation is a list of letters, each with a place, a colour and a moment to light up
 class Form {
   constructor() { this.a = []; }
@@ -173,6 +193,8 @@ class Form {
     const n = Math.floor(TAU * r / (s * ADV)), st = o.start || 0, len = o.len || n;
     for (let i = 0; i < len; i++) { const t = st + i / n * TAU; this.put(str[i % str.length], Math.sin(t) * r, y + (o.rise || 0) * i / n, Math.cos(t) * r, s, typeof c === 'function' ? c(i) : c, { ...o, yaw: t }); }
   }
+  // pad a phrase so that whole copies of it close the ring
+  static fit(str, r, s) { const n = Math.floor(TAU * r / (s * ADV)); return str.padEnd(Math.floor(n / Math.max(1, Math.floor(n / str.length)))); }
   // large lettering built from small letters
   big(str, cx, cy, cz, height, step, c, o = {}) {
     const k = document.createElement('canvas').getContext('2d'), H = 120;
@@ -184,12 +206,19 @@ class Form {
       this.put(str[j++ % str.length], cx + u * Math.cos(yaw), cy - (y - 80) * sc, cz - u * Math.sin(yaw) + rr(-.05, .05), step * (o.gs || 1.75), mul(c, rr(.55, 1.15)), o.sweep ? { ...o, ord: o.sweep[0] + (x / k.canvas.width) * o.sweep[1] } : o);
     }
   }
+  // a line icon built from small letters
+  icon(name, cx, cy, cz, size, step, c, o = {}) {
+    const Q = 144, k = document.createElement('canvas').getContext('2d'), yaw = o.yaw || 0; k.canvas.width = k.canvas.height = Q; k.scale(Q / 24, Q / 24); k.strokeStyle = '#fff'; k.lineWidth = o.w || 1.9; k.lineCap = k.lineJoin = 'round'; k.stroke(new Path2D(ICONS[name]));
+    const d = k.getImageData(0, 0, Q, Q).data, px = step / size * Q;
+    for (let y = 0; y < Q; y += px) for (let x = 0; x < Q; x += px) if (d[((y | 0) * Q + (x | 0)) * 4 + 3] > 120) { const u = (x / Q - .5) * size; this.put(CH[1 + (rnd() * 62 | 0)], cx + u * Math.cos(yaw), cy + (.5 - y / Q) * size, cz - u * Math.sin(yaw), step * 1.9, mul(c, rr(.7, 1.2)), o); }
+  }
   // fill what is left with drifting dust, then shuffle so flights cross each other
-  done(perm, dust = {}) {
+  done(perm, dust = {}, over = []) {
     while (this.a.length < N) {
       const t = rnd() * TAU, r = Math.pow(rnd(), .6) * (dust.r || 26) + (dust.min || 5);
       this.put(CH[1 + (rnd() * 70 | 0)], Math.sin(t) * r + (dust.x || 0), rr(-1, 1) * (dust.h || 13), Math.cos(t) * r + (dust.z || 0), rr(.05, .17), mul(rnd() < .85 ? GREY : GREEN, rr(.35, 1.1)), { amp: .35, spin: rr(.005, .02), yaw: t });
     }
+    this.a.length = N; over.forEach((l, i) => (this.a[N - 1 - i] = l));
     const f = new Float32Array(N * F); for (let i = 0; i < N; i++) f.set(this.a[i], perm[i] * F); return f;
   }
 }
@@ -198,15 +227,55 @@ const shuffle = () => { const p = Uint32Array.from({ length: N }, (_, i) => i); 
 /* ---------- 0. The storm ---------- */
 function storm() {
   const f = new Form(), raw = ['can we add a bulk export to the orders list?', 'the reports page is broken again', 'URGENT!!', 'login returns 500', 'client says it should have been there already', 'see voice note', 'as discussed on the call', 'not sure which module this is', 'who can approve this?', 'fwd: fwd: re: quick change', 'just a small tweak', 'recurring invoices, like last time', 'it worked on staging?', 'need this by friday', 'duplicate name crashes it', 'which role sees this?', 'same as the other screen but different'];
-  while (f.a.length < N - 1200) {
+  while (f.a.length < N - 2400) {
     const y = rr(-7.5, 8.5), k = (y + 8) / 16, r = 1.1 + k * k * 10.5 + rr(-.5, 1.6) * (0.3 + k), s = rr(.26, .5) * (0.7 + k * .5);
     const p = raw[rnd() * raw.length | 0], hot = rnd(), c = hot < .07 ? AMBER : hot < .32 ? BONE : mul(BONE, rr(.22, .6));
     f.ring(p, r, y, s, c, { start: rnd() * TAU, len: p.length, rise: rr(-.6, 1.6), spin: rr(.9, 1.25) * 1.5 / (0.8 + r * .42), tx: rr(-.13, .13), tz: rr(-.13, .13), amp: .06 });
   }
+  [['mail', -8.0, 2.0, 1, AMBER], ['chat', -11.2, 4.0, 1, WHITE], ['mic', -4.9, -.6, 1, WHITE], ['board', 4.2, -1.0, 1, AMBER], ['phone', 6.4, -3.0, 1, WHITE], ['ask', 3.3, -4.0, 1, AMBER]].forEach(([n, x, y, z, c], i) => f.icon(n, x, y, z, 2.0, .075, mul(c, 1.25), { amp: .02, w: 2.2 }));
   return f.done(shuffle(), { r: 20, min: 3 });
 }
 
-/* ---------- 1. The harness ---------- */
+/* ---------- The analyst: a person made of the questions they ask ---------- */
+const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+function person(f, bright) {
+  const says = ['who is this for? ', 'why does it matter? ', 'what happens if it fails? ', 'is that in scope? ', 'who approves it? ', 'what does done look like? ', 'have we built this before? '];
+  let row = 0;
+  for (let y = 3.3; y > -3.7; y -= .115, row++) {
+    let w, d, z = 0;
+    if (y > .72) { const k = (y - 2.02) / 1.3, e = Math.sqrt(Math.max(0, 1 - k * k)); w = (.98 - Math.max(0, -k) * .20) * e; d = 1.14 * e; z = .08; if (w < .06) continue; if (y < 1.05) { w = Math.max(w, .5); d = Math.max(d, .55); } }
+    else { const k = smooth(.42, -.95, y), low = smooth(-1.0, -3.7, y); w = .50 + k * 2.02 - low * .22; d = .52 + k * .52 + low * .06; z = -.05; }
+    const n = Math.max(6, Math.round(Math.PI * (w + d) / .082)), str = says[row % says.length];
+    for (let i = 0; i < n; i++) {
+      const t = i / n * TAU, sx = Math.sin(t), cz = Math.cos(t), sq = y < .3 ? .82 : 1; // squarer shoulders than head
+      const px = Math.sign(sx) * Math.pow(Math.abs(sx), sq) * w, nose = y > 1.45 && y < 2.0 ? Math.max(0, 1 - Math.abs(px) / .2) * (cz > 0) * (2.0 - y) * .42 : 0;
+      f.put(str[(i + row * 5) % str.length], px, y, cz * d + z + nose, .19, mul(bright && row % 6 === 0 ? MINT : BONE, rr(.62, 1.25)), { yaw: Math.atan2(sx / w, cz / d), ord: .04 + (y + 3.7) / 7 * .8, amp: .008 });
+    }
+  }
+  // glasses
+  [-1, 1].forEach((k) => { for (let r = 0; r < 2; r++) for (let i = 0; i < 40; i++) { const t = i / 40 * TAU, x = k * .40 + Math.cos(t) * (.285 + r * .03); f.put('•', x, 2.12 + Math.sin(t) * (.235 + r * .03), 1.30 - x * x * .42, .14, WHITE, { ord: .9 }); } });
+  for (let i = 0; i < 7; i++) f.put('•', -.09 + i * .03, 2.17, 1.31, .14, WHITE, { ord: .9 });
+}
+function alone() {
+  const f = new Form(), raw = ['is it done yet?', 'the client changed their mind', 'which version is right?', 'nobody told the developers', 'can you just write it up?', 'that is not what we asked for', 'who approved this?', 'where is the latest one?', 'URGENT!!', 'it was in the email', 'same as last time'];
+  person(f);
+  while (f.a.length < N - 2200) { const p = raw[rnd() * raw.length | 0], r = rr(4.2, 11), hot = rnd(); f.ring(p + ' ', r, rr(-6, 6.5), rr(.24, .44), hot < .12 ? AMBER : mul(BONE, rr(.16, .5)), { start: rnd() * TAU, len: p.length, spin: rr(.12, .3), rise: rr(-.6, .6), tx: rr(-.12, .12), tz: rr(-.12, .12), amp: .07 }); }
+  [['ask', -3.0, 2.7], ['mail', -5.2, 1.7], ['chat', 2.9, 2.6], ['bug', -3.6, .3]].forEach(([n, x, y], i) => f.icon(n, x, y, .6, 1.45, .062, i % 2 ? AMBER : WHITE, { amp: .02, ord: .75 + i * .06, w: 2.2 }));
+  return f.done(shuffle(), { r: 24, min: 6 });
+}
+function here() {
+  const f = new Form(); person(f, true);
+  const o = (tx, tz, spin) => ({ tx, tz, spin });
+  [[3.6, .30, .16, .30], [4.6, -.24, -.26, -.22], [5.7, .12, .34, .17]].forEach(([r, tx, tz, spin], i) => {
+    f.ring(Form.fit(['AI-ENABLED BUSINESS ANALYSIS  •  ', 'requirements  •  test cases  •  release notes  •  prototypes  •  ', 'verified  →  reviewed  →  approved  →  '][i], r, i ? .44 : .56), r, 0, i ? .44 : .56, i ? GREEN : WHITE, { ...o(tx, tz, spin), ord: .3 + i * .2 });
+    [-.34, .34].forEach((y) => f.ring('BRD PRD CR TIP TC PD ERD DIA AI BR CLQ ', r, y, .2, mul(GREEN, .7), { ...o(tx, tz, spin), ord: .35 + i * .2 }));
+    [-.48, .48].forEach((y) => f.ring('-', r, y, .15, mul(GREEN, .45), { ...o(tx, tz, spin), ord: .3 + i * .2 }));
+  });
+  for (let i = 0; i < 2600; i++) { const t = i * 2.39996, r = 5.5 + Math.sqrt(i) * .17; f.put(CH[1 + (rnd() * 62 | 0)], Math.sin(t) * r, -4.6, Math.cos(t) * r, .2, mul(GREEN, rr(.2, .7)), { yaw: t, spin: .05, ord: .1 }); }
+  return f.done(shuffle(), { r: 24, min: 8 });
+}
+
+/* ---------- The harness ---------- */
 function harness() {
   const f = new Form();
   for (let i = 0; i < 3600; i++) { const y = 1 - 2 * (i + .5) / 3600, r = Math.sqrt(1 - y * y), t = i * 2.39996, R = 1.45; f.put(CH[1 + (rnd() * 62 | 0)], Math.sin(t) * r * R, y * R, Math.cos(t) * r * R, .15, mul(i % 9 ? GREEN : WHITE, rr(.5, 1.2)), { yaw: t, spin: .35, amp: .012 }); }
@@ -218,22 +287,41 @@ function harness() {
     ['FOLDER STRUCTURE', 'coderepo/ artefacts/ templates/ context/ where everything lives. ', 5.5, .12, .5, .16]];
   rings.forEach(([name, txt, r, tx, tz, spin], i) => {
     const o = { tx, tz, spin };
-    f.ring(name + '  •  ', r, 0, .52, i % 2 ? MINT : WHITE, o);
+    f.ring(Form.fit(name + '  •  ', r, .52), r, 0, .52, i % 2 ? MINT : WHITE, o);
     [-.36, .36].forEach((y, k) => f.ring(txt, r, y, .23, mul(GREEN, .8), { ...o, start: k * 2 }));
     [-.52, -.62, .52, .62].forEach((y, k) => f.ring('-', r, y, .16, mul(GREEN, k % 2 ? .22 : .5), o));
   });
   return f.done(shuffle(), { r: 24, min: 9 });
 }
 
-/* ---------- 2. Ten kinds of answer ---------- */
-const kinds = ['BRD', 'PRD', 'PD', 'TIP', 'TC', 'AI', 'BR', 'CR', 'ERD', 'DIA'];
-function classify() {
-  const f = new Form();
-  kinds.forEach((k, i) => {
-    const col = i % 5 - 2, row = i < 5 ? 1 : 0, th = col * .30, R = 15, hit = k === 'CR';
-    f.big(k, Math.sin(th) * R, row ? 2.15 : -1.75, R - Math.cos(th) * R, 1.75, hit ? .085 : .115, hit ? GREEN : [.13, .22, .165], { yaw: -th, ord: .06 + i * .085, amp: .008 });
+/* ---------- Eleven templates, standing in a ring ---------- */
+const kinds = ['BRD', 'PRD', 'PD', 'TIP', 'TC', 'AI', 'BR', 'CR', 'ERD', 'DIA', 'CLQ'];
+const sheets = [ // the first one ends up facing you
+  ['CR', 'edit', 'Change Request', ['Summary', 'Problem & Context', 'User Story', 'In Scope Checklist', 'Out of Scope', 'Acceptance Criteria', 'Technical Notes']],
+  ['PRD', 'list', 'Product Requirements', ['Module Summary', 'Source Change Requests', 'Functional Requirements', 'Scope', 'Open Items / Gaps']],
+  ['TC', 'goal', 'Test Cases', ['Preconditions', 'Test Steps', 'Postconditions', 'Execution']],
+  ['ERD', 'data', 'Entity Relationships', ['Purpose', 'Diagram', 'Relationship Key', 'Notes & Assumptions']],
+  ['CLQ', 'ask', 'Client Clarification', ['The blocker', 'One clear question', 'Next Steps']],
+  ['DIA', 'flow', 'Diagram', ['Purpose', 'Diagram', 'Key', 'Notes & Assumptions']],
+  ['PD', 'book', 'Product Documentation', ['Overview', 'App Flow', 'Features by Role', 'Module Connections', 'Known Limitations']],
+  ['AI', 'spark', 'AI Feature Spec', ['Input Data', 'Prompt(s)', 'Fallback Models', 'Grounding Data', 'Integration Plan']],
+  ['TIP', 'tool', 'Implementation Plan', ['Implementation Tasks', 'API Contracts', 'Data Model Changes', 'Risks & Open Questions', 'Testing Notes']],
+  ['BR', 'bug', 'Bug Report', ['Problem and Context', 'How to Reproduce', 'Checklist', 'Instances Tested']],
+  ['BRD', 'people', 'Business Requirements', ['Who', 'Why', 'What', 'Scope', 'Open Questions']]];
+function templates() {
+  const f = new Form(), R = 9.2, W = 4.3, H = 6.5;
+  sheets.forEach(([code, ic, name, heads], i) => {
+    const a = i / sheets.length * TAU, hit = i === 0, ord = hit ? .86 : .06 + ((i * TAU / sheets.length - 2.2 + TAU) % TAU) / TAU * .75;
+    const cx = Math.sin(a) * R, cz = Math.cos(a) * R, o = { yaw: a, ox: cx - Math.cos(a) * W / 2, oz: cz + Math.sin(a) * W / 2, ord }, edge = mul(GREEN, hit ? 1.5 : .75);
+    for (let k = 0; k < 44; k++) [H / 2, -H / 2].forEach((y) => f.line('-', k / 43 * W, y, .17, edge, o));
+    for (let k = 0; k < 60; k++) [0, W].forEach((x) => f.line('|', x, H / 2 - k / 59 * H, .15, edge, o));
+    for (let j = 0; j < 22; j++) for (let k = 0; k < 15; k++) f.line(CH[1 + (rnd() * 62 | 0)], k / 14 * W, H / 2 - j / 21 * H, .1, mul(GREEN, rr(.06, .2)), o);
+    f.big(code, cx - Math.cos(a) * (W / 2 - .28 - code.length * .43), 2.35, cz + Math.sin(a) * (W / 2 - .28 - code.length * .43), 1.0, .066, hit ? WHITE : MINT, { yaw: a, ord });
+    f.icon(ic, cx + Math.cos(a) * (W / 2 - .85), 2.35, cz - Math.sin(a) * (W / 2 - .85), 1.15, .062, hit ? WHITE : MINT, { yaw: a, ord, w: 2.1 });
+    f.line(name, .3, 1.42, .33, hit ? MINT : mul(GREEN, .9), o);
+    heads.forEach((h, k) => { const y = .85 - k * (hit ? .57 : .74); f.line(h, .3, y, .34, hit ? WHITE : BONE, { ...o, ord: ord + (hit ? k * .015 : 0) }); f.line('-'.repeat(14 + (rnd() * 14 | 0)), .3, y - (hit ? .25 : .3), .24, mul(GREEN, .4), o); });
   });
-  return f.done(shuffle(), { r: 24, min: 6, z: -8 });
+  return f.done(shuffle(), { r: 22, min: 12 });
 }
 
 /* ---------- 3. The code ---------- */
@@ -261,13 +349,33 @@ function doc(fixed) {
   // both versions use the same number of letters, so only the wrong name changes
   L(fixed ? '    completed at' : '    completion date', -2.68, .52, fixed ? MINT : AMBER, .8);
   if (fixed) for (let i = 0; i < 3; i++) f.put('.', 7, -2.68, 0, 0, MINT, {}); // keep letter counts equal
-  const checks = [['! Names', 1], ['✓ Feasibility'], ['✓ Logic'], ['✓ Data model'], ['✓ Roles'], ['✓ Edge cases'], ['✓ UX']];
-  checks.forEach(([t, warn], i) => f.line(t, 0, 3.6 - i * 1.13, .84, fixed ? (warn ? AMBER : MINT) : GREY.map((v) => v * .28), { yaw: -.34, ox: 9.7, oz: 1.0, ord: fixed ? .08 + i * .135 : 0 }));
+  const checks = [['Names', 1], ['Feasibility'], ['Logic'], ['Data model'], ['Roles'], ['Edge cases'], ['UX']];
+  checks.forEach(([t, warn], i) => {
+    const y = 3.6 - i * 1.13, c = fixed ? (warn ? AMBER : MINT) : GREY.map((v) => v * .28), p = { yaw: -.34, ord: fixed ? .08 + i * .135 : 0 };
+    f.icon('tick', 10.0, y, 1.1, 1.0, .065, c, { ...p, w: 3 }); f.line(t, .95, y, .74, c, { ...p, ox: 9.7, oz: 1.0 });
+  });
+  // the analyst signs it off: these letters fly in from the dust
+  const stamp = new Form(); stamp.icon('badge', 7.0, -3.4, 1.25, 2.3, .07, WHITE, { yaw: Y, ord: .95, w: 2.1 });
   docPerm.p ||= shuffle();
-  return f.done(docPerm.p, { r: 24, min: 9, z: -6 });
+  return f.done(docPerm.p, { r: 24, min: 9, z: -6 }, fixed ? stamp.a : []);
 }
 
-/* ---------- 5. The library ---------- */
+/* ---------- Power skills: fourteen commands on one turning lock ---------- */
+const skillList = ['/generate-test-plan', '/visualize-change', '/generate-release-notes', '/brainstorm-change', '/validate-release', '/compare-branches', '/generate-product-documentation', '/generate-retrospective-brd', '/generate-samples', '/generate-module-registry', '/generate-role-registry', '/ai-feature-data-audit', '/generate-ai-feature-registry', '/generate-ai-feature-dependency-map'];
+const skillIcons = ['goal', 'screen', 'tag', 'bulb', 'shield', 'split', 'book', 'people', 'data', 'board', 'people', 'spark', 'list', 'flow'];
+function skills() {
+  const f = new Form(), out = 'risks  scope  coverage  summary  who  what  why  changes  modules  roles  flows  verified  ', gap = 1.02;
+  skillList.forEach((name, i) => {
+    const y = (6.5 - i) * gap, r = 6.1 + Math.sin(i * 1.7) * .35, s = .92, spin = (i % 2 ? -1 : 1) * (.07 + (i % 3) * .025), ord = .04 + i * .066, slots = Math.floor(TAU * r / (s * ADV)), copies = Math.max(1, Math.floor(slots / (name.length + 5)));
+    const str = name.padEnd(Math.floor(slots / copies));
+    for (let l = 0; l < 4; l++) f.ring(str, r - l * .045, y, s, mul(l ? GREEN : i % 3 ? MINT : WHITE, l ? .34 : 1.15), { spin, ord, len: str.length * copies, start: i * .9 });
+    for (let c = 0; c < copies; c++) { const a = i * .9 + ((c + 1) * str.length - 1.9) / slots * TAU; f.icon(skillIcons[i], Math.sin(a) * r, y, Math.cos(a) * r, .95, .066, WHITE, { yaw: a, spin, ord, w: 2.4 }); }
+    f.ring(out, r - .1, y - gap / 2, .2, mul(GREEN, .55), { spin, ord, start: i });
+  });
+  return f.done(shuffle(), { r: 22, min: 9 });
+}
+
+/* ---------- The library ---------- */
 function library() {
   const f = new Form(), pages = 372, per = 27, words = ['orders list', 'add export', 'who can see', 'staff role', 'manager', 'set status', 'in scope', 'test steps', 'as built', 'invoices', 'verified', 'approved', 'move field', 'rename tab', 'show total', 'fix error', 'user story', 'edge case', 'data model', 'why it helps', 'reports', 'billing'];
   for (let p = 0; p < pages; p++) {
@@ -327,21 +435,23 @@ function makeVaos(forms) {
 }
 
 /* ================= What GSAP animates ================= */
-const S = { p: 0, x: 0, y: 0, z: 9, tx: 0, ty: 0, tz: 0, roll: 0, fov: 50, sx: 0, sy: 0, focus: 9, blur: .12, fog: .05, swirl: 1.5, bloom: .9, fade: 0, shade: 0, ab: .018, push: .07, mx: 0, my: 0, px: 9, py: 9 };
-const lit = [1, 1, 0, 0, 0, 0, 1, 0].map((v) => ({ v }));
+const forms = { storm, alone, harness, templates, code, before: () => doc(false), after: () => doc(true), skills, library, here, mark }, order = Object.keys(forms);
+const S = { orb: 0, p: 0, x: 0, y: 0, z: 9, tx: 0, ty: 0, tz: 0, roll: 0, fov: 50, sx: 0, sy: 0, focus: 9, blur: .12, fog: .05, swirl: 1.5, bloom: .9, fade: 0, shade: 0, ab: .018, push: .07, mx: 0, my: 0, px: 9, py: 9 };
+const lit = order.map((k) => ({ v: ['storm', 'harness', 'library'].includes(k) ? 1 : 0 }));
 let clock = 0;
 function draw() {
   if (!vaos.length) return;
   const seg = Math.min(vaos.length - 1, Math.floor(S.p)), mix = S.p - seg, asp = W / H, tall = asp < 1;
   let e = [S.x + S.mx * .9, S.y + S.my * .6, S.z], t = [S.tx, S.ty, S.tz];
+  if (S.orb) { const c = Math.cos(S.orb), q = Math.sin(S.orb), turn = ([a, b, d]) => [a * c + d * q, b, d * c - a * q]; e = turn(e); t = turn(t); }
   const sub = (a, b) => a.map((v, i) => v - b[i]), nrm = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const z = nrm(sub(e, t)), x = nrm(crs([Math.sin(S.roll), Math.cos(S.roll), 0], z)), y = crs(z, x);
   const V = [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
-  const f = 1 / Math.tan(S.fov * Math.PI / 360) * Math.min(1, asp / 1.55) * (tall ? 1.25 : 1);
+  const f = 1 / Math.tan(S.fov * Math.PI / 360) * Math.min(1, asp / 1.55) * (tall ? (asp > .65 ? 1.05 : 1.25) : 1);
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.s.f); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(P.p); gl.bindVertexArray(vaos[seg]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas);
   const u = P.u; gl.uniform1i(u.uTex, 0); gl.uniformMatrix4fv(u.uView, false, V); gl.uniform2f(u.uProj, f / asp, f);
-  gl.uniform2f(u.uShift, tall ? 0 : S.sx, tall ? .3 : S.sy); gl.uniform2f(u.uMouse, S.px, S.py); gl.uniform2f(u.uLit, lit[seg].v, lit[seg + 1].v);
+  gl.uniform2f(u.uShift, tall ? 0 : S.sx, tall ? (asp > .65 ? .44 : .3) : S.sy); gl.uniform2f(u.uMouse, S.px, S.py); gl.uniform2f(u.uLit, lit[seg].v, lit[seg + 1].v);
   gl.uniform1f(u.uMix, mix); gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uFocus, S.focus); gl.uniform1f(u.uBlur, S.blur); gl.uniform1f(u.uSwirl, S.swirl); gl.uniform1f(u.uFog, S.fog); gl.uniform1f(u.uGlyphs, CH.length); gl.uniform1f(u.uPush, S.push);
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
   // glow
@@ -352,90 +462,120 @@ function draw() {
   blur(T.a2, T.b1, 1, 0); blur(T.b1, T.b2, 0, 1); blur(T.b2, T.b1, 2, 0); blur(T.b1, T.b2, 0, 2);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(C.p);
   [[T.s, 's'], [T.a2, 'b1'], [T.b2, 'b2']].forEach(([x, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(C.u[n], i); });
-  gl.uniform1f(C.u.uTime, clock); gl.uniform1f(C.u.uAsp, asp); gl.uniform1f(C.u.uBloom, S.bloom); gl.uniform1f(C.u.uFade, S.fade); gl.uniform1f(C.u.uAb, S.ab); gl.uniform1f(C.u.uShade, tall ? 0 : S.shade);
+  gl.uniform1f(C.u.uTime, clock); gl.uniform1f(C.u.uAsp, asp); gl.uniform1f(C.u.uBloom, S.bloom); gl.uniform1f(C.u.uFade, S.fade); gl.uniform1f(C.u.uAb, S.ab); gl.uniform1f(C.u.uShade, S.shade);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
 }
 
-/* ================= The film ================= */
+/* ================= The script ================= */
 let tl; const marks = [];
-function film() {
+function script() {
   const caps = $$('.cap').map((el) => ({ el, h: SplitText.create(el.querySelector('h2'), { type: 'lines,words,chars', mask: 'lines' }), p: SplitText.create(el.querySelector('p'), { type: 'lines', mask: 'lines' }) }));
   tl = gsap.timeline({ paused: true });
   const cam = (to, d, at, ease = 'power2.inOut') => tl.to(S, { ...to, duration: d, ease }, at);
-  const morph = (p, d, at) => tl.to(S, { p, duration: d, ease: 'sine.inOut' }, at);
-  const say = (i, a, b) => {
-    const c = caps[i];
-    tl.set(c.el, { autoAlpha: 1 }, a); if (b) { tl.to(S, { shade: 1, duration: 1.2 }, a - .4); tl.to(S, { shade: 0, duration: .8 }, b); }
-    tl.fromTo(c.h.chars, { yPercent: 125, rotation: 9 }, { yPercent: 0, rotation: 0, duration: 1.1, ease: 'expo.out', stagger: { amount: .5 } }, a);
-    tl.fromTo(c.p.lines, { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: .1 }, a + .55);
-    if (b) { tl.to(c.h.chars, { yPercent: -115, duration: .6, ease: 'power3.in', stagger: { amount: .22 } }, b); tl.to(c.p.lines, { yPercent: -110, duration: .5, ease: 'power3.in' }, b); tl.set(c.el, { autoAlpha: 0 }, b + .85); }
+  const morph = (name, d, at) => tl.to(S, { p: order.indexOf(name), duration: d, ease: 'sine.inOut' }, at);
+  const light = (name, v, d, at, ease = 'none') => tl.to(lit[order.indexOf(name)], { v, duration: d, ease }, at);
+  let n = 0;
+  const say = (a, b, shade = 1) => {
+    const c = caps[n++];
+    tl.set(c.el, { autoAlpha: 1 }, a); if (b && shade) { tl.to(S, { shade, duration: 1 }, a - .4); tl.to(S, { shade: 0, duration: .7 }, b); }
+    tl.fromTo(c.h.chars, { yPercent: 125, rotation: 9 }, { yPercent: 0, rotation: 0, duration: 1, ease: 'expo.out', stagger: { amount: .4 } }, a);
+    tl.fromTo(c.p.lines, { yPercent: 110 }, { yPercent: 0, duration: .9, ease: 'expo.out', stagger: .1 }, a + .75);
+    if (b) { tl.to(c.h.chars, { yPercent: -115, duration: .5, ease: 'power3.in', stagger: { amount: .2 } }, b); tl.to(c.p.lines, { yPercent: -110, duration: .45, ease: 'power3.in' }, b); tl.set(c.el, { autoAlpha: 0 }, b + .75); }
   };
   const scene = (t) => marks.push({ t });
 
-  // 0  Storm: inside the noise, then out far enough to see its shape
+  // Noise: inside the storm, then out far enough to see its shape
   scene(0);
-  tl.set(S, { x: 7.2, y: 3.4, z: 7.6, tx: -3.5, ty: 3.9, tz: 3.2, roll: .3, fov: 66, focus: 4.5, blur: .34, fog: .05, sx: 0, sy: 0 }, 0);
-  tl.to(S, { fade: 1, duration: 1.6, ease: 'power1.out' }, 0);
-  cam({ x: 0, y: .8, z: 17.5, tx: 0, ty: .7, tz: 0, roll: -.05, fov: 46, focus: 16, blur: .15, sx: .3, sy: .03 }, 5.2, 0, 'power3.inOut');
-  say(0, 3.4, 7.2);
-  cam({ y: 1.6, z: 15.8 }, 3, 5.2, 'sine.inOut');
+  tl.set(S, { x: 7.2, y: 3.4, z: 7.6, tx: -3.5, ty: 3.9, tz: 3.2, roll: .3, fov: 66, focus: 4.5, blur: .34, fog: .05, sx: 0, sy: 0, orb: 0 }, 0);
+  tl.to(S, { fade: 1, duration: 1.2, ease: 'power1.out' }, 0);
+  cam({ x: 0, y: .8, z: 17.5, tx: 0, ty: .7, tz: 0, roll: -.05, fov: 46, focus: 16, blur: .15, sx: .3, sy: .03 }, 4.6, 0, 'power3.inOut');
+  say(2.6, 6.9);
+  cam({ y: 1.6, z: 16 }, 2.4, 4.6, 'sine.inOut');
 
-  // 1  Harness: the storm is caught by five rings
-  scene(7.4);
-  morph(1, 3.2, 7.4);
-  cam({ x: -3.5, y: 2.2, z: 14.6, ty: 0, roll: .06, fov: 44, focus: 13.5, blur: .16, fog: .06, sx: .38, sy: .05 }, 3.4, 7.4);
-  say(1, 9.8, 14.4);
-  cam({ x: 3.2, y: -.6, z: 13.4, roll: -.04 }, 4.6, 10.8, 'sine.inOut');
+  // You: the storm turns out to have a person at its centre
+  scene(7.1);
+  morph('alone', 2.8, 7.1);
+  cam({ x: -2.4, y: 1.0, z: 13.2, tx: 0, ty: .2, tz: 0, roll: 0, fov: 40, focus: 12.4, blur: .22, fog: .07, sx: .36, sy: .1 }, 3, 7.1);
+  light('alone', 1.05, 2.6, 8.1);
+  say(9.2, 13.3);
+  cam({ x: 1.6, z: 11.6, focus: 10.8 }, 4, 10.1, 'sine.inOut');
 
-  // 2  Classify: one of ten answers catches light
-  scene(14.6);
-  morph(2, 2.8, 14.6);
-  cam({ x: 0, y: .3, z: 20.5, tx: 0, ty: .1, tz: 0, roll: 0, fov: 42, focus: 19.5, blur: .1, fog: .03, sx: 0, sy: .3 }, 3, 14.6);
-  tl.to(lit[2], { v: .655, duration: 1.7, ease: 'none' }, 17.3);
-  say(2, 17.0, 21.4);
-  cam({ x: 3.4, y: -1.2, z: 9.2, tx: 4.5, ty: -1.75, tz: .7, focus: 8.4, blur: .3, sx: .22, sy: .26 }, 2.6, 18.7, 'power3.inOut');
+  // Harness: five rings close round an agent
+  scene(13.6);
+  morph('harness', 2.8, 13.6);
+  cam({ x: -3.5, y: 2.2, z: 14.6, ty: 0, roll: .06, fov: 44, focus: 13.5, blur: .16, fog: .06, sx: .38, sy: .05 }, 2.8, 13.6);
+  say(15.6, 19.7);
+  cam({ x: 0, y: .6, z: 13.6, roll: -.04 }, 3.8, 16.4, 'sine.inOut');
+  tl.to(S, { orb: 2.2, duration: 4.2, ease: 'sine.in' }, 15.9);
 
-  // 3  Code: fly down a corridor of source while the light runs ahead
-  scene(21.6);
-  morph(3, 2.6, 21.6);
-  cam({ x: 0, y: -.3, z: 13, tx: 0, ty: -.2, tz: -10, roll: .0, fov: 62, focus: 9, blur: .1, fog: .035, sx: .12, sy: .04 }, 2.6, 21.6);
-  tl.to(lit[3], { v: 1, duration: 5.4, ease: 'power1.in' }, 23.4);
-  cam({ z: -27, tz: -50, roll: .22, fov: 82, ab: .11 }, 5.6, 23.6, 'power2.in');
-  say(3, 23.9, 28.4);
+  // Templates: swing round the ring until one sheet faces you
+  scene(20.1);
+  morph('templates', 2.4, 20.1);
+  cam({ x: 0, y: 1.2, z: 20.5, tx: 0, ty: .1, tz: 0, roll: 0, fov: 42, focus: 11.5, blur: .15, fog: .10, sx: .36, sy: .06 }, 2.6, 20.1);
+  tl.to(S, { orb: TAU, duration: 6, ease: 'power2.out' }, 20.1);
+  light('templates', 1.02, 4.2, 20.9);
+  say(22.4, 27.3);
+  cam({ y: .3, z: 18.2, focus: 9.2 }, 4.6, 22.8, 'sine.inOut');
 
-  // 4  Document: written line by line, then checked
-  scene(28.6);
-  morph(4, 2.6, 28.4);
-  cam({ x: 5.2, y: .3, z: 19.6, tx: 7.1, ty: 0, tz: 0, roll: 0, fov: 42, focus: 19, blur: .22, fog: .05, sx: .31, sy: .06, ab: .018 }, 2.4, 28.7, 'power3.out');
-  tl.to(lit[4], { v: 1, duration: 2.2, ease: 'none' }, 30.6);
-  say(4, 31.0, 38.6);
-  cam({ x: 6.6, z: 18.6, focus: 18.2 }, 5, 31.6, 'sine.inOut');
-  morph(5, 1.5, 33.2);
-  tl.set(lit[5], { v: 0 }, 0);
-  tl.to(lit[5], { v: 1, duration: 3.6, ease: 'none' }, 33.6);
+  // Code: down a corridor of source while the light runs ahead
+  scene(27.6);
+  tl.set(S, { orb: 0 }, 27.6);
+  morph('code', 2.4, 27.6);
+  cam({ x: 0, y: -.3, z: 13, tx: 0, ty: -.2, tz: -10, roll: 0, fov: 62, focus: 9, blur: .1, fog: .035, sx: .12, sy: .04 }, 2.2, 27.6);
+  light('code', 1, 4.8, 29.1, 'power1.in');
+  cam({ z: -27, tz: -50, roll: .22, fov: 82, ab: .11 }, 5, 29.2, 'power2.in');
+  say(29.4, 33.4);
 
-  // 5  Library: out of one page, up the tower
-  scene(38.8);
-  morph(6, 3, 38.6);
-  cam({ x: 0, y: 2.6, z: 10.6, tx: 0, ty: 1.2, tz: 0, roll: .1, fov: 56, focus: 5, blur: .16, fog: .045, sx: .34, sy: 0 }, 3.2, 38.6);
-  say(5, 41.2, 47.0);
-  cam({ y: -9, z: 23, ty: 1.2, roll: -.09, fov: 54, focus: 19, blur: .09, fog: .035, sx: .36 }, 6, 41.4, 'sine.inOut');
+  // Checks: written, corrected, approved
+  scene(33.7);
+  morph('before', 2.4, 33.5);
+  cam({ x: 5.2, y: .3, z: 19.6, tx: 7.1, ty: 0, tz: 0, roll: 0, fov: 42, focus: 19, blur: .22, fog: .05, sx: .31, sy: .06, ab: .018 }, 2.2, 33.8, 'power3.out');
+  light('before', 1, 1.7, 35.4);
+  say(35.7, 42.5);
+  cam({ x: 6.6, z: 18.6, focus: 18.2 }, 5.4, 36, 'sine.inOut');
+  morph('after', 1.3, 37.3);
+  light('after', 1, 3.6, 37.7);
 
-  // 6  Mark
-  scene(47.2);
-  tl.to(S, { swirl: 3.4, duration: .1 }, 47.1);
-  morph(7, 3.4, 47.2);
-  cam({ x: 0, y: 0, z: 17, tx: 0, ty: 0, roll: 0, fov: 40, focus: 17, blur: .14, sx: 0, sy: .23 }, 3.6, 47.2);
-  tl.to(lit[7], { v: 1.1, duration: 2.2, ease: 'power1.inOut' }, 49.9);
-  tl.to(S, { bloom: 1.5, duration: .8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 50.9);
-  say(6, 50.9);
-  cam({ z: 16.2 }, 5, 50.8, 'sine.out');
-  tl.to({}, { duration: .1 }, 56);
+  // Power skills: fourteen commands, lighting one after another
+  scene(42.9);
+  morph('skills', 2.6, 42.7);
+  cam({ x: 0, y: 5.4, z: 14.5, tx: 0, ty: 3.6, tz: 0, roll: -.08, fov: 46, focus: 9, blur: .16, fog: .07, sx: .34, sy: .04 }, 2.6, 42.8);
+  light('skills', 1, 4, 44.1);
+  say(44.9, 49.7);
+  cam({ y: -1.2, z: 18.6, ty: -.5, roll: .04, focus: 12.6 }, 4.8, 45.2, 'sine.inOut');
+
+  // Knowledge: out of one page, up the tower
+  scene(50.1);
+  morph('library', 2.8, 49.9);
+  cam({ x: 0, y: 2.6, z: 11.4, tx: 0, ty: 1.2, tz: 0, roll: .1, fov: 56, focus: 5.6, blur: .16, fog: .045, sx: .34, sy: 0 }, 2.8, 49.9);
+  say(52.1, 56.4);
+  cam({ y: -9, z: 23, roll: -.09, fov: 54, focus: 19, blur: .09, fog: .035, sx: .36 }, 4.8, 52.3, 'sine.inOut');
+
+  // The announcement: the same person, no longer alone
+  scene(56.8);
+  tl.to(S, { swirl: 2.6, duration: .1 }, 56.7);
+  morph('here', 3, 56.8);
+  cam({ x: 0, y: 1.2, z: 17.5, tx: 0, ty: 0, tz: 0, roll: 0, fov: 40, focus: 16.4, blur: .15, fog: .05, sx: 0, sy: .25 }, 3.2, 56.8);
+  light('here', 1.05, 2.4, 58);
+  tl.to(S, { bloom: 1.5, duration: .7, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 59.4);
+  say(59.4, 64.2, 0);
+  cam({ y: .5, z: 16.4, focus: 15.4, sy: .3 }, 4.8, 60, 'sine.inOut');
+
+  // The mark
+  scene(64.6);
+  tl.to(S, { swirl: 3.4, duration: .1 }, 64.5);
+  morph('mark', 3, 64.6);
+  cam({ x: 0, y: 0, z: 17, fov: 40, focus: 17, blur: .14, sy: .23 }, 3.2, 64.6);
+  light('mark', 1.1, 2, 67, 'power1.inOut');
+  tl.to(S, { bloom: 1.5, duration: .8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 67.9);
+  say(67.9);
+  cam({ z: 16.2 }, 5, 67.8, 'sine.out');
+  tl.to({}, { duration: .1 }, 73);
 }
 
 /* ================= Controls ================= */
 function controls() {
-  const total = tl.duration(), track = $('#track'), names = ['Noise', 'Harness', 'Classify', 'Code', 'Checks', 'Knowledge', 'ABAF'];
+  const total = tl.duration(), track = $('#track'), names = ['Noise', 'You', 'Harness', 'Templates', 'Code', 'Checks', 'Power skills', 'Knowledge', 'AI-enabled business analysis', 'ABAF'];
   marks.forEach((m, i) => {
     m.end = marks[i + 1]?.t ?? total; const b = document.createElement('button'); b.style.flex = m.end - m.t; b.innerHTML = '<span><i></i></span>'; b.title = names[i]; b.setAttribute('aria-label', 'Go to ' + names[i]);
     b.onclick = (e) => { const r = b.getBoundingClientRect(); go(m.t + (e.detail ? (e.clientX - r.left) / r.width : 0) * (m.end - m.t)); }; track.append(b); m.i = b.querySelector('i');
@@ -453,8 +593,17 @@ function controls() {
     if (e.key === 'ArrowLeft') go(marks[Math.max(0, tl.time() - marks[c].t > 1 ? c : c - 1)].t);
     if (e.key === 'f') $('#full').click();
   });
-  // Scroll or swipe to scrub through the film by hand
-  Observer.create({ target: window, type: 'wheel,touch', tolerance: 4, ignore: '#ui', onChangeY: (o) => { tl.pause(); seek((goal ?? tl.time()) + (o.event.type === 'wheel' ? o.deltaY : -o.deltaY * 2) * .006, .9); } });
+  // Scroll or swipe to scrub through it by hand, except where the home page needs to scroll
+  const scrub = Observer.create({ target: window, type: 'wheel,touch', tolerance: 4, ignore: '#ui', onChangeY: (o) => { tl.pause(); seek((goal ?? tl.time()) + (o.event.type === 'wheel' ? o.deltaY : -o.deltaY * 2) * .006, .9); } });
+  if (embed) {
+    scrub.disable();
+    addEventListener('message', (e) => {
+      if (e.origin !== location.origin || e.source !== parent) return;
+      if (e.data?.abaf === 'open') { document.body.classList.toggle('open', e.data.on); e.data.on ? scrub.enable() : scrub.disable(); size(); }
+      if (e.data?.abaf === 'restart') { gsap.killTweensOf(tl); goal = null; tl.restart(); }
+    });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') parent.postMessage({ abaf: 'esc' }, location.origin); });
+  }
   // The camera leans with the pointer, and letters part around it
   const mx = gsap.quickTo(S, 'mx', { duration: 1.4, ease: 'power3' }), my = gsap.quickTo(S, 'my', { duration: 1.4, ease: 'power3' }), px = gsap.quickTo(S, 'px', { duration: .5, ease: 'power3' }), py = gsap.quickTo(S, 'py', { duration: .5, ease: 'power3' });
   let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.toggle('idle', !tl.paused()), 2600); };
@@ -470,16 +619,22 @@ function controls() {
 (async () => {
   await Promise.race([Promise.all(['700 44px "JetBrains Mono"', '600 80px Inter', '400 20px Inter'].map((f) => document.fonts.load(f, 'Baxter✓→'))), new Promise((r) => setTimeout(r, 4000))]).catch(() => {});
   size(); makeAtlas();
-  makeVaos([storm(), harness(), classify(), code(), doc(false), doc(true), library(), await mark()]);
-  film(); const ui = controls();
+  const built = []; for (const k of order) { built.push(await forms[k]()); await new Promise((r) => setTimeout(r)); } // yield, so the page around it stays responsive
+  makeVaos(built); script(); const ui = controls();
   // Drop resolution once if this machine can't keep up
-  let slow = 0, frames = 0;
+  let slow = 0, frames = 0, seen = true, resume = false;
   gsap.ticker.lagSmoothing(400, 33);
-  gsap.ticker.add((time, dt) => { clock += Math.min(dt, 60) / 1000; draw(); ui(); if (!document.hidden && frames++ > 60) { slow = dt > 26 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && quality > 1) { quality = Math.max(1, quality * .7); slow = 0; frames = 0; size(); } } });
+  gsap.ticker.add((time, dt) => { if (!seen) return; clock += Math.min(dt, 60) / 1000; draw(); ui(); if (!document.hidden && frames++ > 60) { slow = dt > 26 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && quality > 1) { quality = Math.max(1, quality * .7); slow = 0; frames = 0; size(); } } });
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(size, 80); });
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (calm) { tl.time(5.5); } else tl.play();
-  window.film = { tl, S, lit, draw, marks, get quality() { return quality; } };
+  if (calm) tl.time(4.6); else if (!embed) tl.play();
+  if (embed) {
+    // Play only while it is on screen, and pick up where it left off
+    resume = !calm; seen = false;
+    new IntersectionObserver(([e]) => { const now = e.intersectionRatio >= .35; if (now && resume) { resume = false; tl.play(); } else if (!now && !tl.paused() && tl.time() < tl.duration()) { resume = true; tl.pause(); } seen = e.isIntersecting; }, { threshold: [0, .35] }).observe(canvas);
+    parent.postMessage({ abaf: 'ready' }, location.origin);
+  }
+  window.abaf = { tl, S, lit, draw, marks, get quality() { return quality; } };
 })().catch((e) => { console.error(e); die('The animation couldn’t start: ' + e.message); });
 })();
 </script>

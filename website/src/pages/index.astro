@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import HowItWorks from '../components/HowItWorks.astro';
 import CTA from '../components/CTA.astro';
 const base = import.meta.env.BASE_URL;
 ---
@@ -10,6 +11,8 @@ const base = import.meta.env.BASE_URL;
   description="Your AI business analyst — works alongside you to craft requirements, bug reports, and other artefacts verified against your real codebase, right inside your AI powered IDE."
 >
   <Hero />
+
+  <HowItWorks />
 
   <!-- 2. Who it's for -->
   <section class="border-t border-zinc-200 bg-zinc-50 py-16 dark:border-zinc-800 dark:bg-zinc-900/50">
