@@ -519,7 +519,7 @@ cp -r /path/to/your/project coderepo/
 ln -s /path/to/your/project coderepo/src
 
 # Option C — clone a sub-repo into it
-git clone https://github.com/your-org/your-project coderepo/
+git clone https://github.com/your-org/your-project coderepo/your-project
 ```
 
 `coderepo/` is gitignored — your source code stays private. So is `artefacts/` — every BRD, CR, TC, sample data file, or other generated output stays on your machine and is never committed to git, regardless of filename.
@@ -550,7 +550,7 @@ The `context/` folder is free-form — drop in whatever project-specific referen
 
 Run `/generate-module-registry` to build a module registry (MR) from your codebase. It scans routes, pages, and navigation to produce a named module table — one row per module, each with its plain-English name and its filename slug — folding submodules, CRUD actions, dashboards, and standalone AI features into their parent module rather than listing them separately. Presents it for your review, and saves it to `artefacts/module-registry/modules.md` on confirmation. You can optionally point it at other reference material (old notes, a spreadsheet, a prior registry) to reconcile in too — the codebase alone is always enough on its own.
 
-Once saved, the agent reads `artefacts/module-registry/modules.md` before every artefact to verify module names. If the file does not exist, the agent will still work — it will flag any module names it could not verify.
+Once saved, the agent reads `artefacts/module-registry/modules.md` before every artefact to verify module names. If the file does not exist, Baxter stops before drafting a Change Request or Bug Report and asks you to run `/generate-module-registry` or type the module(s) in manually. Other artefacts go ahead, with any module names it could not verify flagged.
 
 Consistent module naming and grouping is the point of having the registry at all. The Slug column is the filename prefix every artefact type uses — `{date}-{slug}-CR.md`, `{date}-{slug}-PRD.md`, `{MODULE}_TC01.md` — so when a module drifts in name or gets regrouped, the artefact set fragments along with it.
 

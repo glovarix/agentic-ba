@@ -55,7 +55,24 @@ For each module:
 - Every cell is evidenced: View, Create, Edit, Delete combinations, `—` for no access, or `(placeholder — Dev to confirm)` where the code does not settle it.
 - `**Default roles:**` lists only the registry roles that actually have access to this module.
 
-**Writing rules (Rule 3):** the configured language, present tense, active voice, plain words, no emojis. No code references in the body — no file paths, table or field names, permission strings, or developer terms. The only code-level string allowed is a role's code identifier. Never invent behaviour; write "to be confirmed with Dev" where the code is unclear.
+**Writing rules (Rule 3):** the people who read a PD are not developers. Write so that someone who
+has never seen the code can follow it on the first read. Use the configured language, present tense,
+active voice, and no emojis.
+
+- **Clear** — use the button, tab, field, and status names exactly as they appear on screen. Explain an abbreviation or specialist term the first time it appears. Give real values ("up to 500 characters", "15 minutes before the due time"), never "a limit" or "a set time".
+- **Accurate** — find each fact in the code before writing it. Never invent behaviour. Use the same name for the same thing throughout, and make sure no section contradicts another.
+- **Natural** — write the way you would explain it to a colleague. One idea per sentence, about 20 words at most. Say who does what and what happens next.
+- **Nothing only a developer would understand** — no file paths, table or field names, permission strings, background jobs, feature flags, or similar. Say what the user sees instead. The only code-level string allowed is a role's code identifier, where the template asks for it.
+- **Unclear or broken behaviour** — keep defects, security gaps, and open questions out of the PD and report them in the sanity check. Known Limitations lists only limits a user would run into. The one exception is a Features by Role cell the code does not settle, which keeps its placeholder.
+
+| Instead of | Write |
+| --- | --- |
+| Reviews a subscription whose end date has passed; confirms removal or extends the end date | When a subscription passes its end date, staff review it and either cancel it or set a new end date. |
+| Triggered by a background job when an order passes the configured threshold | Managers get an alert when an order is overdue. |
+| Creation is blocked where mandatory field validation fails | The form cannot be saved until every required field is filled in. |
+
+Before saving, reread the whole PD as a first-time user. Rewrite any sentence that needs a second
+read, and check every name, number, and status against the code once more.
 
 **Never in the PD:** a Sanity Check section or any sanity-check content (Rule 4). Do not read the module's PRD (Rule 21).
 

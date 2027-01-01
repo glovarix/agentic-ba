@@ -14,7 +14,7 @@ The Agentic BA (also called **Baxter**) is not an app you log into. It is a fold
 
 ---
 
-## Getting started in six steps
+## Getting started in seven steps
 
 **1. Download the framework.**
 Clone or download the repository and open the folder in your editor:
@@ -32,26 +32,38 @@ Download it from https://code.visualstudio.com/. It is free and the easiest plac
 Add the **Claude Code extension** from the VS Code marketplace (recommended), or use a **paid GitHub Copilot** plan. Baxter also works with the Claude Code CLI and Cursor. Each tool loads its own instruction file automatically — no configuration needed.
 
 **4. Find the `coderepo/` folder.**
-Inside the project you will see an empty `coderepo/` directory. This is where your own product's source code goes. It is gitignored, so your code is never committed or pushed — it stays private on your machine.
+Inside the project you will see a `coderepo/` directory. This is where your own product's source code goes. It is gitignored, so your code is never committed or pushed — it stays private on your machine.
 
 **5. Add your codebase.**
 Copy, clone, or symlink your project's source into `coderepo/`:
 
 ```bash
-git clone https://github.com/your-org/your-project coderepo/
+git clone https://github.com/your-org/your-project coderepo/your-project
 # or:  cp -r /path/to/your/project coderepo/
 ```
 
 This is the step that makes Baxter accurate. The agent reads `coderepo/` to **sanity-check** every artefact against reality — real module names, fields, routes, roles, and data model — before you read a single word.
 
-**A partial codebase is completely normal** — from a BA perspective a codebase is never finished, so put in whatever you have and Baxter analyses it as it is, flagging what it cannot see rather than inventing it. You never wait until it is "ready". If you have not built the registries yet, run `/generate-module-registry` and `/generate-role-registry`; if there is no BRD, `/generate-retrospective-brd` writes one from the code. *Genuinely nothing built at all?* Start with a BRD, the one artefact written before code exists, and Baxter can walk its features and propose a candidate Change Request from each — but neither registry can be built from a BRD, so module and role names stay unverified until there is code. See **Where are you starting from?** in the README.
+**A partial codebase is completely normal** — from a BA perspective a codebase is never finished, so put in whatever you have and Baxter analyses it as it is, flagging what it cannot see rather than inventing it. You never wait until it is "ready". If there is no BRD, `/generate-retrospective-brd` writes one from the code. *Genuinely nothing built at all?* Start with a BRD, the one artefact written before code exists, and Baxter can walk its features and propose a candidate Change Request from each — but neither registry can be built from a BRD, so module and role names stay unverified until there is code. See **Where are you starting from?** in the README.
 
-**6. Start working — just paste.**
+**6. Build your registries.**
+Run these two commands before your first request:
+
+- `/generate-module-registry` lists your product's modules. Every Change Request and Bug Report uses it.
+- `/generate-role-registry` lists the roles built into your product. Product Documentation uses it for who can do what.
+
+Review both lists and correct anything that looks wrong. Run them again when your modules or roles change. Nothing built yet? Skip this step — both need code.
+
+**7. Start working — just paste.**
 Ask questions about your code, or paste a raw change request, bug report, or feature idea. You never fill in a form or name a template:
 
-> "The login page returns a 500 when the user submits without a password."
+> "The login page returns a 500 when the user submits without a password." — a Bug Report
+>
+> "Add a bulk export option to the orders list." — a Change Request
+>
+> "Document the billing module." — Product Documentation
 
-Baxter classifies it ("This looks like a Bug Report — confirm?"), drafts it from the correct template, sanity-checks it, and asks before saving to the right folder.
+Baxter classifies it, asks you to confirm the type, drafts it from the correct template, sanity-checks it, and asks before saving to the right folder.
 
 ---
 
@@ -99,6 +111,6 @@ Separate from the templated artefacts above, fourteen **power skills** run as sl
 - **Every CR and BR names its module(s) and submodule(s).** Baxter pulls these from your module registry and flags any likely dependent modules as suggestions. A genuinely new module gets marked `(new module)` right in the artefact, and Baxter offers to add it to the registry once the artefact is finalised. The title itself is prefixed with the primary module name, e.g. `[Orders] Print to PDF button on the customer profile`.
 - **There's a backlog folder for unfinished CR work.** `artefacts/change-requests/BA-backlog/` holds candidate CR ideas not yet drafted and drafts not yet finalised or pushed. Nothing sits there once it's actually done.
 
-**In one line:** Install VS Code + the Claude Code extension → open the `agentic-ba` folder → drop your code into `coderepo/` → paste a raw request → review and approve.
+**In one line:** Install VS Code + the Claude Code extension → open the `agentic-ba` folder → drop your code into `coderepo/` → run `/generate-module-registry` and `/generate-role-registry` → paste a raw request → review and approve.
 
 Full guide and folder-structure walkthrough: **https://www.thedatadrivenlife.com/getting-started/**

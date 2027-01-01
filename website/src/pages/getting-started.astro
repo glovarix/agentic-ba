@@ -16,6 +16,7 @@ const base = import.meta.env.BASE_URL;
       <p class="text-sm font-semibold text-primary-800 dark:text-primary-300">What you'll have at the end of this guide</p>
       <ul class="mt-3 space-y-1.5 text-sm text-primary-700 dark:text-primary-400">
         <li class="flex items-start gap-2"><span>✓</span><span>Baxter installed and reading your codebase</span></li>
+        <li class="flex items-start gap-2"><span>✓</span><span>Your module and role registries built</span></li>
         <li class="flex items-start gap-2"><span>✓</span><span>Your first artefact generated and saved to git</span></li>
         <li class="flex items-start gap-2"><span>✓</span><span>A clear understanding of the core skills (templated artefacts) and the power skills (slash commands)</span></li>
       </ul>
@@ -147,6 +148,24 @@ ln -s /path/to/your/project coderepo/src</pre>
       <div>
         <div class="flex items-center gap-3">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-sm font-bold text-white">4</span>
+          <h2 class="text-3xl font-semibold text-zinc-900 dark:text-white">Build your registries</h2>
+        </div>
+        <p class="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
+          Run these two commands before your first request. <code class="rounded bg-zinc-100 px-1 dark:bg-zinc-800">/generate-module-registry</code> lists your product's modules, which every Change Request and Bug Report uses. <code class="rounded bg-zinc-100 px-1 dark:bg-zinc-800">/generate-role-registry</code> lists the roles built into your product, which Product Documentation uses for who can do what.
+        </p>
+        <div class="mt-3 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-950 dark:border-zinc-700">
+          <pre class="p-4 text-sm text-zinc-300">/generate-module-registry
+/generate-role-registry</pre>
+        </div>
+        <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+          Review both lists and correct anything that looks wrong. Run them again when your modules or roles change. Nothing built yet? Skip this step — both need code.
+        </p>
+      </div>
+
+      <!-- Step 5 -->
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-sm font-bold text-white">5</span>
           <h2 class="text-3xl font-semibold text-zinc-900 dark:text-white">Paste a request — any raw text</h2>
         </div>
         <div class="mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-950 dark:border-zinc-700">
@@ -156,6 +175,7 @@ ln -s /path/to/your/project coderepo/src</pre>
             <p class="border-t border-zinc-800 pt-3">"Write up the BRD for recurring invoices"</p>
             <p class="border-t border-zinc-800 pt-3">"I need test cases for the billing module — mandatory fields and role access"</p>
             <p class="border-t border-zinc-800 pt-3">"Add a print to PDF button to the customer profile page"</p>
+            <p class="border-t border-zinc-800 pt-3">"Document the billing module"</p>
           </div>
         </div>
         <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
