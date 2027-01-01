@@ -47,7 +47,15 @@ For each module:
 
 1. Work out where the module lives in this codebase by reading it. Never assume a folder layout.
 2. Establish each default role's access from what the code actually enforces — default permission sets, server-side checks, and on-screen gating. Where screen and server disagree, document what a user actually experiences and record the disagreement in the sanity check.
-3. Fill every template section: header, Overview (with `**Default roles:**` and `**Related modules:**`), App Flow, Features by Role, Module Connections, Notifications & Triggers, Known Limitations. No other sections.
+3. Collect the facts before writing. Build a working list from the code, noting where each one was found:
+   - what the user sees: screens, tabs, buttons, field names, statuses, and the options in each list
+   - the rules: required fields, limits, timings, default values, and what is blocked and when
+   - what the system does by itself: warnings, alerts, who receives them and how often, and records it creates in other modules
+
+   Take each label and value from the code that shows or enforces it, not from a comment, a similar
+   name, or an older PD. An older PD is never a source: it may be out of date. Keep the list out of
+   the PD. It is for checking, not for publishing.
+4. Fill every template section from that list: header, Overview (with `**Default roles:**` and `**Related modules:**`), App Flow, Features by Role, Module Connections, Notifications & Triggers, Known Limitations. No other sections. No extra tables either: put limits, accepted values, and status rules in the Notes column of the feature they belong to, or in Known Limitations.
 
 **Role rules (Rule 27):**
 
@@ -71,8 +79,11 @@ active voice, and no emojis.
 | Triggered by a background job when an order passes the configured threshold | Managers get an alert when an order is overdue. |
 | Creation is blocked where mandatory field validation fails | The form cannot be saved until every required field is filled in. |
 
-Before saving, reread the whole PD as a first-time user. Rewrite any sentence that needs a second
-read, and check every name, number, and status against the code once more.
+**Before saving, check the draft in three passes:**
+
+1. **Nothing wrong** — match every name, option, status, number, role, and alert in the PD to the fact list. Verify anything that is not on the list in the code, or remove it.
+2. **Nothing missing** — go through the fact list for anything the PD leaves out. Add it if a user would notice it, such as a warning, an alert, a limit, or something the system does by itself. Leave out minor detail; the PD stays short.
+3. **Easy to read** — reread the whole PD as a first-time user. Rewrite any sentence that needs a second read.
 
 **Never in the PD:** a Sanity Check section or any sanity-check content (Rule 4). Do not read the module's PRD (Rule 21).
 
